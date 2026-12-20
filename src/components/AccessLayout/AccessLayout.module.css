@@ -37,6 +37,22 @@
   box-shadow: 0 8px 24px rgb(0 0 0 / 19%);
 }
 
+.wide {
+  max-width: 460px;
+}
+
+.account {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-default);
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 16px;
+  overflow-wrap: anywhere;
+}
+
 .heading {
   display: flex;
   flex-direction: column;

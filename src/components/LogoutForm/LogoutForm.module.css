@@ -1,0 +1,12 @@
+.logout {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.logout:hover {
+  text-decoration: underline;
+}

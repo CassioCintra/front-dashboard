@@ -1,0 +1,16 @@
+.role {
+  flex: none;
+  padding: 2.5px 7px;
+  border: 1px solid var(--border-default);
+  border-radius: 4px;
+  background: var(--bg-elev-2);
+  color: var(--text-muted);
+  font: 500 10px/13px var(--font-mono);
+  letter-spacing: 0.4px;
+}
+
+.admin {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}

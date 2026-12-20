@@ -6,8 +6,12 @@ Dashboard do Switchboard, em React + Vite. O navegador fala só com este endere�
 
 | Endereço | Tela |
 |---|---|
-| `/login` | entrada com nome de usuário e senha |
-| `/` | confirmação do login, com a opção de sair |
+| `/login` | entrada com e-mail ou nome de usuário |
+| `/register` | cadastro, que já entra com a conta nova |
+| `/` | abre o último workspace usado ou leva à escolha |
+| `/workspaces` | escolha do workspace |
+| `/workspaces/new` | criação de um workspace |
+| `/workspaces/{id}` | página provisória do workspace, até a tela de flags |
 
 Sem sessão, qualquer endereço leva ao login. As cores seguem o tema claro ou escuro do sistema.
 
@@ -33,7 +37,8 @@ O dashboard abre em `http://localhost:5173`. O `.env` tem duas variáveis:
 ```
 src/
 ├── api/         # chamadas ao BFF
-├── components/  # peças usadas em mais de uma tela
+├── components/  # peças usadas em mais de uma tela, uma pasta para cada
+├── forms/       # formulário das telas de acesso e mensagens de recusa
 ├── pages/       # uma pasta por tela, com a rota e o componente
 ├── styles/      # cores e fontes do tema
 └── routes.tsx

@@ -1,47 +1,36 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createMemoryRouter, RouterProvider } from 'react-router';
-import { routes } from '../src/routes';
+import { heading, open } from './support/app';
 import { bff, CREDENTIALS } from './support/bff';
 
-function open(path: string) {
-  const router = createMemoryRouter(routes, { initialEntries: [path] });
-  render(<RouterProvider router={router} />);
-  return router;
-}
+const USERNAME = 'E-mail ou nome de usuário';
 
 async function enter({ username, password } = CREDENTIALS) {
-  await userEvent.type(
-    await screen.findByLabelText('Nome de usuário'),
-    username,
-  );
+  await userEvent.type(await screen.findByLabelText(USERNAME), username);
   await userEvent.type(screen.getByLabelText('Senha'), password);
   await userEvent.click(screen.getByRole('button', { name: 'Entrar' }));
 }
 
-const heading = (name: string) => screen.findByRole('heading', { name });
-
 describe('Login', () => {
-  it('should show that the login worked when the credentials are right', async () => {
+  it('should lead to the workspaces when the credentials are right', async () => {
     const router = open('/login');
     await enter();
-    expect(await heading('Login realizado')).toBeVisible();
-    expect(screen.getByText('Você entrou como Ana Lima.')).toBeVisible();
-    expect(router.state.location.pathname).toBe('/');
+    expect(await heading('Escolha um workspace')).toBeVisible();
+    expect(router.state.location.pathname).toBe('/workspaces');
   });
 
   it('should keep the username when the password is wrong', async () => {
     const router = open('/login');
     await enter({ ...CREDENTIALS, password: 'wrong' });
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Nome de usuário ou senha incorretos.',
+      'Usuário ou senha incorretos.',
     );
-    expect(screen.getByLabelText('Nome de usuário')).toHaveValue('ana');
+    expect(screen.getByLabelText(USERNAME)).toHaveValue('ana');
     expect(router.state.location.pathname).toBe('/login');
   });
 
   it('should tell how long to wait when there are too many attempts', async () => {
-    bff.refuseLogin(429, { 'Retry-After': '42' });
+    bff.answer('post', '/auth/login', 429, undefined, { 'Retry-After': '42' });
     open('/login');
     await enter();
     expect(await screen.findByRole('alert')).toHaveTextContent(
@@ -50,7 +39,7 @@ describe('Login', () => {
   });
 
   it.each([
-    ['the server fails', () => bff.refuseLogin(503)],
+    ['the server fails', () => bff.answer('post', '/auth/login', 503)],
     ['the server is unreachable', () => bff.breakLogin()],
   ])('should not blame the credentials when %s', async (_, fail) => {
     fail();
@@ -64,14 +53,14 @@ describe('Login', () => {
   it('should not send the form when the fields are empty', async () => {
     const router = open('/login');
     await userEvent.click(await screen.findByRole('button'));
-    expect(screen.getByLabelText('Nome de usuário')).toBeInvalid();
+    expect(screen.getByLabelText(USERNAME)).toBeInvalid();
     expect(router.state.navigation.state).toBe('idle');
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });
 
 describe('Session', () => {
-  it.each(['/', '/unknown'])(
+  it.each(['/', '/workspaces', '/workspaces/new', '/workspaces/1', '/unknown'])(
     'should ask for the login when %s is opened without a session',
     async (path) => {
       const router = open(path);
@@ -80,11 +69,14 @@ describe('Session', () => {
     },
   );
 
-  it('should skip the login when the session is open', async () => {
-    bff.signIn();
-    open('/login');
-    expect(await heading('Login realizado')).toBeVisible();
-  });
+  it.each(['/login', '/register'])(
+    'should skip %s when the session is open',
+    async (path) => {
+      bff.signIn();
+      open(path);
+      expect(await heading('Escolha um workspace')).toBeVisible();
+    },
+  );
 
   it('should go back to the login when the person leaves', async () => {
     bff.signIn();
@@ -94,7 +86,7 @@ describe('Session', () => {
   });
 
   it('should offer to try again when the session cannot be read', async () => {
-    bff.breakSession();
+    bff.answer('get', '/api/session', 503);
     open('/');
     expect(await heading('Algo deu errado')).toBeVisible();
   });
