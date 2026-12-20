@@ -20,6 +20,12 @@ const fill = (label: string, value: string) =>
     value,
   );
 
+function daysFromToday(days: number): string {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  return date.toLocaleDateString('sv-SE');
+}
+
 describe('New flag', () => {
   it('should create the flag switched off and show its details', async () => {
     const router = openAt();
@@ -29,11 +35,11 @@ describe('New flag', () => {
     await fill('Serviço', 'checkout-api');
     await fill('Tags', 'pix, , pagamento,pix');
     await fill('Responsável', 'ana');
-    await fill('Expira em', '2027-03-31');
+    await fill('Expira em', '2099-03-31');
     await click('button', 'Criar flag');
     const details = within(await drawer('checkout.v2'));
     expect(details.getAllByText('Desligada')).toHaveLength(3);
-    expect(details.getByText('31/03/2027')).toBeVisible();
+    expect(details.getByText('31/03/2099')).toBeVisible();
     expect(details.getByText('pix, pagamento')).toBeVisible();
     expect(router.state.location.pathname).toBe(
       '/workspaces/id-acme/flags/by-name/checkout.v2',
@@ -77,6 +83,30 @@ describe('New flag', () => {
     },
   );
 
+  it('should not accept an expiration that has already passed', async () => {
+    openAt('/flags/new');
+    await drawer('Nova flag');
+    await fill('Expira em', daysFromToday(-1));
+    expect(screen.getByLabelText('Expira em')).toBeInvalid();
+    await userEvent.clear(screen.getByLabelText('Expira em'));
+    await fill('Expira em', daysFromToday(0));
+    expect(screen.getByLabelText('Expira em')).toBeValid();
+  });
+
+  it('should explain when the server says that the expiration has passed', async () => {
+    bff.answer('post', '/api/workspaces/:id/flags', 400, {
+      detail: 'The expiration date has already passed.',
+    });
+    openAt('/flags/new');
+    await drawer('Nova flag');
+    await fill('Nome', 'pix');
+    await fill('Serviço', 'checkout');
+    await click('button', 'Criar flag');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'A data de expiração já passou.',
+    );
+  });
+
   it('should accept a flag named new', async () => {
     bff.addFlag('new');
     openAt();
@@ -114,8 +144,19 @@ describe('Flag details', () => {
     expect(bff.flags()[0].tags).toEqual([]);
   });
 
+  it('should keep editing a flag that has expired', async () => {
+    bff.addFlag('pix', { expiresAt: '1999-08-02' });
+    openAt('/flags/by-name/pix/edit');
+    await drawer('Editar pix');
+    await fill('Responsável', 'ana');
+    await click('button', 'Salvar');
+    const details = within(await drawer('pix'));
+    expect(details.getByText('ana')).toBeVisible();
+    expect(details.getByText('02/08/1999')).toBeVisible();
+  });
+
   it('should not pretend to remove the owner and the expiration', async () => {
-    bff.addFlag('pix', { owner: 'ana', expiresAt: '2027-03-31' });
+    bff.addFlag('pix', { owner: 'ana', expiresAt: '2099-03-31' });
     openAt('/flags/by-name/pix/edit');
     await drawer('Editar pix');
     for (const label of ['Responsável', 'Expira em']) {

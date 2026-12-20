@@ -10,6 +10,8 @@ import { hasStatus } from '../../api/http';
 import { fieldsOf, type Refusal } from '../../forms/refusal';
 import { flagPath, workspacePath } from './paths';
 
+const EXPIRATION_PASSED = 'The expiration date has already passed.';
+
 export async function switchAction({
   request,
   params,
@@ -92,7 +94,11 @@ async function refusalOf<Result>(
 }
 
 function reasonOf(error: unknown, flagName: string): string {
-  if (hasStatus(error, 400)) return 'Confira os dados da flag.';
+  if (hasStatus(error, 400)) {
+    return error.detail === EXPIRATION_PASSED
+      ? 'A data de expiração já passou.'
+      : 'Confira os dados da flag.';
+  }
   if (hasStatus(error, 403))
     return 'Você não tem permissão para alterar flags.';
   if (hasStatus(error, 404)) return `A flag ${flagName} não existe mais.`;
