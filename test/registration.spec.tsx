@@ -25,7 +25,7 @@ describe('Registration', () => {
       await screen.findByRole('link', { name: 'Criar conta' }),
     );
     await register();
-    expect(await heading('Escolha um workspace')).toBeVisible();
+    expect(await heading('Criar workspace')).toBeVisible();
   });
 
   it('should lead to the login when the account was created but the login failed', async () => {

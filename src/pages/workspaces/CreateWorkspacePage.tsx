@@ -10,7 +10,7 @@ export function CreateWorkspacePage() {
   return (
     <AccessLayout
       title="Criar workspace"
-      description="Você será ADMIN e poderá convidar outras pessoas."
+      description="Você será ADMIN e poderá convidar outras pessoas. Para entrar em um que já existe, peça um convite."
       footer={
         <>
           <span>Entrando como {user.email}</span>

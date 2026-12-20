@@ -8,7 +8,7 @@ Dashboard do Switchboard, em React + Vite. O navegador fala só com este endere�
 |---|---|
 | `/login` | entrada com e-mail ou nome de usuário |
 | `/register` | cadastro, que já entra com a conta nova |
-| `/` | abre o último workspace usado ou leva à escolha |
+| `/` | abre o último workspace usado, leva à escolha ou, sem nenhum, à criação |
 | `/workspaces` | escolha do workspace |
 | `/workspaces/new` | criação de um workspace |
 | `/workspaces/{id}` | página provisória do workspace, até a tela de flags |

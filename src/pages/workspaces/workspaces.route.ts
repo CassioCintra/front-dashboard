@@ -20,8 +20,9 @@ const LOST_ACCESS = '/workspaces?lost-access';
 export async function homeLoader(): Promise<Response> {
   await requireSession();
   const [last] = await listWorkspaces();
+  if (!last) return redirect('/workspaces/new');
   return redirect(
-    last?.lastAccessedAt ? `/workspaces/${last.id}` : '/workspaces',
+    last.lastAccessedAt ? `/workspaces/${last.id}` : '/workspaces',
   );
 }
 

@@ -62,9 +62,6 @@ describe('Workspaces', () => {
   it('should create the first workspace and enter it', async () => {
     bff.signIn();
     open('/');
-    await userEvent.click(
-      await screen.findByRole('link', { name: 'Criar workspace' }),
-    );
     await userEvent.type(await screen.findByLabelText('Nome'), 'Ação & Cia');
     await userEvent.click(
       screen.getByRole('button', { name: 'Criar workspace' }),

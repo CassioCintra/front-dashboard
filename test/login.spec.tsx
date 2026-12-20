@@ -12,11 +12,11 @@ async function enter({ username, password } = CREDENTIALS) {
 }
 
 describe('Login', () => {
-  it('should lead to the workspaces when the credentials are right', async () => {
+  it('should lead to the first workspace when the credentials are right', async () => {
     const router = open('/login');
     await enter();
-    expect(await heading('Escolha um workspace')).toBeVisible();
-    expect(router.state.location.pathname).toBe('/workspaces');
+    expect(await heading('Criar workspace')).toBeVisible();
+    expect(router.state.location.pathname).toBe('/workspaces/new');
   });
 
   it('should keep the username when the password is wrong', async () => {
@@ -74,7 +74,7 @@ describe('Session', () => {
     async (path) => {
       bff.signIn();
       open(path);
-      expect(await heading('Escolha um workspace')).toBeVisible();
+      expect(await heading('Criar workspace')).toBeVisible();
     },
   );
 
