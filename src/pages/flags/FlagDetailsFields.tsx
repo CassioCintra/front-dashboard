@@ -1,5 +1,6 @@
 import type { Flag } from '../../api/flags';
 import { TextField } from '../../components/TextField';
+import { earliestExpiration } from './expiration';
 
 const NOT_REMOVABLE = 'Dá para trocar, mas ainda não para remover.';
 
@@ -26,6 +27,7 @@ export function FlagDetailsFields({ flag }: { flag?: Flag }) {
         label="Expira em"
         name="expiresAt"
         type="date"
+        min={earliestExpiration(flag?.expiresAt)}
         max="9999-12-31"
         hint={
           flag?.expiresAt
