@@ -5,6 +5,9 @@ import { slugOf } from '../src/pages/workspaces/slug';
 import { heading, open } from './support/app';
 import { bff, workspaceNamed } from './support/bff';
 
+const opened = (name: string) =>
+  screen.findByRole('link', { name: `Trocar de workspace, atual: ${name}` });
+
 describe('Workspaces', () => {
   it('should open the last used workspace when there is one', async () => {
     bff.signIn(
@@ -12,7 +15,7 @@ describe('Workspaces', () => {
       workspaceNamed('beta'),
     );
     const router = open('/');
-    expect(await heading('acme')).toBeVisible();
+    expect(await opened('acme')).toBeVisible();
     expect(router.state.location.pathname).toBe('/workspaces/id-acme');
   });
 
@@ -25,7 +28,7 @@ describe('Workspaces', () => {
     expect(await heading('Escolha um workspace')).toBeVisible();
     expect(screen.getByText('Entrando como ana@example.com')).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: /beta.*VIEWER/ }));
-    expect(await heading('beta')).toBeVisible();
+    expect(await opened('beta')).toBeVisible();
     expect(bff.workspaces()[1].lastAccessedAt).not.toBeNull();
   });
 
@@ -62,14 +65,11 @@ describe('Workspaces', () => {
   it('should create the first workspace and enter it', async () => {
     bff.signIn();
     open('/');
-    await userEvent.click(
-      await screen.findByRole('link', { name: 'Criar workspace' }),
-    );
     await userEvent.type(await screen.findByLabelText('Nome'), 'Ação & Cia');
     await userEvent.click(
       screen.getByRole('button', { name: 'Criar workspace' }),
     );
-    expect(await heading('Ação & Cia')).toBeVisible();
+    expect(await opened('Ação & Cia')).toBeVisible();
     expect(bff.workspaces()[0].slug).toBe('acao-cia');
   });
 

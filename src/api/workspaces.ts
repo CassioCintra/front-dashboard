@@ -1,5 +1,5 @@
-import { json, requestAsUser } from './http';
-import { requireSession } from './session';
+import { change } from './change';
+import { requestAsUser } from './http';
 
 export type Role = 'ADMIN' | 'EDITOR' | 'VIEWER';
 
@@ -27,9 +27,4 @@ export async function createWorkspace(
 
 export async function registerAccess(workspaceId: string): Promise<void> {
   await change(`/api/workspaces/${encodeURIComponent(workspaceId)}/access`, {});
-}
-
-async function change(path: string, body: object): Promise<Response> {
-  const { csrfToken } = await requireSession();
-  return requestAsUser(path, json(body, { 'X-CSRF-Token': csrfToken }));
 }
