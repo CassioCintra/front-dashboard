@@ -36,6 +36,10 @@ export async function requestAsUser(
   }
 }
 
+export async function complete(response: Promise<Response>): Promise<void> {
+  await (await response).arrayBuffer();
+}
+
 export function json(
   body: object,
   headers: Record<string, string> = {},

@@ -45,6 +45,22 @@ describe('Flags', () => {
     );
   });
 
+  it('should read every answer so that no connection stays open', async () => {
+    const fetched = vi.spyOn(globalThis, 'fetch');
+    bff.addFlag('pix');
+    await openFlags();
+    await userEvent.click(toggle('pix em production'));
+    await waitFor(() =>
+      expect(toggle('pix em production')).toHaveAttribute('aria-busy', 'false'),
+    );
+    const answers = await Promise.all(
+      fetched.mock.results.map(({ value }) => value as Promise<Response>),
+    );
+    fetched.mockRestore();
+    expect(answers.length).toBeGreaterThan(4);
+    expect(answers.every(({ bodyUsed }) => bodyUsed)).toBe(true);
+  });
+
   it('should switch off when the environment is on', async () => {
     bff.addFlag('pix', { environments: { prod: true } });
     await openFlags();

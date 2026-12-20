@@ -1,5 +1,5 @@
 import { change } from './change';
-import { requestAsUser } from './http';
+import { complete, requestAsUser } from './http';
 
 export interface Flag {
   id: number;
@@ -23,10 +23,12 @@ export async function switchFlag(
   enabled: boolean,
 ): Promise<void> {
   const flag = `${flagsOf(workspaceId)}/${encodeURIComponent(flagName)}`;
-  await change(
-    `${flag}/environments/${encodeURIComponent(environment)}`,
-    { enabled },
-    'PUT',
+  await complete(
+    change(
+      `${flag}/environments/${encodeURIComponent(environment)}`,
+      { enabled },
+      'PUT',
+    ),
   );
 }
 

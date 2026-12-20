@@ -1,5 +1,5 @@
 import { change } from './change';
-import { requestAsUser } from './http';
+import { complete, requestAsUser } from './http';
 
 export type Role = 'ADMIN' | 'EDITOR' | 'VIEWER';
 
@@ -26,5 +26,7 @@ export async function createWorkspace(
 }
 
 export async function registerAccess(workspaceId: string): Promise<void> {
-  await change(`/api/workspaces/${encodeURIComponent(workspaceId)}/access`, {});
+  await complete(
+    change(`/api/workspaces/${encodeURIComponent(workspaceId)}/access`, {}),
+  );
 }
