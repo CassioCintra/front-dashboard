@@ -1,19 +1,24 @@
 import { redirect, type RouteObject } from 'react-router';
 import { ErrorPage } from './pages/error/ErrorPage';
+import { switchAction } from './pages/flags/flags.route';
+import { FlagsPage } from './pages/flags/FlagsPage';
 import { guestLoader, loginAction } from './pages/login/login.route';
 import { LoginPage } from './pages/login/LoginPage';
 import { logoutAction } from './pages/logout.route';
 import { registerAction } from './pages/register/register.route';
 import { RegisterPage } from './pages/register/RegisterPage';
+import {
+  WORKSPACE_ROUTE,
+  workspaceLoader,
+} from './pages/workspace/workspace.route';
+import { WorkspaceLayout } from './pages/workspace/WorkspaceLayout';
 import { CreateWorkspacePage } from './pages/workspaces/CreateWorkspacePage';
-import { WorkspacePage } from './pages/workspaces/WorkspacePage';
 import {
   choiceLoader,
   createAction,
   enterAction,
   homeLoader,
   userLoader,
-  workspaceLoader,
 } from './pages/workspaces/workspaces.route';
 import { WorkspacesPage } from './pages/workspaces/WorkspacesPage';
 
@@ -51,9 +56,13 @@ export const routes: RouteObject[] = [
         element: <CreateWorkspacePage />,
       },
       {
+        id: WORKSPACE_ROUTE,
         path: '/workspaces/:workspaceId',
         loader: workspaceLoader,
-        element: <WorkspacePage />,
+        element: <WorkspaceLayout />,
+        children: [
+          { index: true, action: switchAction, element: <FlagsPage /> },
+        ],
       },
       { path: '*', loader: toHome, element: null },
     ],

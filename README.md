@@ -11,7 +11,7 @@ Dashboard do Switchboard, em React + Vite. O navegador fala só com este endere�
 | `/` | abre o último workspace usado, leva à escolha ou, sem nenhum, à criação |
 | `/workspaces` | escolha do workspace |
 | `/workspaces/new` | criação de um workspace |
-| `/workspaces/{id}` | página provisória do workspace, até a tela de flags |
+| `/workspaces/{id}` | flags do workspace: filtrar, buscar e ligar ou desligar por ambiente |
 
 Sem sessão, qualquer endereço leva ao login. As cores seguem o tema claro ou escuro do sistema.
 

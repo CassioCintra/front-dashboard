@@ -12,6 +12,9 @@
   --accent-text: light-dark(#5234bc, #afa9ff);
   --accent-soft: light-dark(#6b5ad42e, #7e70ec2e);
   --accent-border: light-dark(#6b5ad459, #7e70ec59);
+  --env-prod: light-dark(#e5423f, #fc5855);
+  --env-staging: light-dark(#d08a12, #efa831);
+  --env-dev: light-dark(#0088cc, #00a2f0);
   --font-sans: 'Geist Variable', system-ui, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
 }
@@ -43,7 +46,8 @@ a:hover {
 }
 
 button,
-input {
+input,
+select {
   font: inherit;
 }
 

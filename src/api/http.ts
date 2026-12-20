@@ -39,9 +39,10 @@ export async function requestAsUser(
 export function json(
   body: object,
   headers: Record<string, string> = {},
+  method = 'POST',
 ): RequestInit {
   return {
-    method: 'POST',
+    method,
     headers: { 'Content-Type': 'application/json', ...headers },
     body: JSON.stringify(body),
   };

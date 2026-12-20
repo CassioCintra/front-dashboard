@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
+import type { Flag } from '../../src/api/flags';
 import type { Registration } from '../../src/api/session';
 import type { Workspace } from '../../src/api/workspaces';
 
@@ -10,6 +11,7 @@ const state = {
   signedIn: false,
   account: CREDENTIALS,
   workspaces: [] as Workspace[],
+  flags: [] as Flag[],
 };
 
 const empty = (status: number, headers?: Record<string, string>) =>
@@ -70,7 +72,39 @@ const server = setupServer(
     workspace.lastAccessedAt = new Date().toISOString();
     return empty(204);
   }),
+  http.get('*/api/workspaces/:id/flags', () =>
+    state.signedIn ? HttpResponse.json(state.flags) : empty(401),
+  ),
+  http.put(
+    '*/api/workspaces/:id/flags/:name/environments/:environment',
+    async ({ request, params }) => {
+      const refusal = refused(request);
+      if (refusal) return refusal;
+      const flag = state.flags.find(({ flagName }) => flagName === params.name);
+      if (!flag) return empty(404);
+      const { enabled } = (await request.json()) as { enabled: boolean };
+      flag.environments = {
+        ...flag.environments,
+        [String(params.environment)]: enabled,
+      };
+      flag.enabled ||= enabled;
+      return HttpResponse.json(flag);
+    },
+  ),
 );
+
+function flagNamed(flagName: string, changes: Partial<Flag> = {}): Flag {
+  return {
+    id: state.flags.length + 1,
+    flagName,
+    serviceName: 'checkout',
+    environments: { prod: false, staging: false, dev: false },
+    tags: [],
+    owner: null,
+    enabled: true,
+    ...changes,
+  };
+}
 
 export function workspaceNamed(
   name: string,
@@ -93,6 +127,10 @@ export const bff = {
     state.signedIn = true;
     state.workspaces = workspaces;
   },
+  flags: () => state.flags,
+  addFlag: (name: string, changes?: Partial<Flag>) => {
+    state.flags.push(flagNamed(name, changes));
+  },
   expireSession: () => {
     state.signedIn = false;
   },
@@ -100,10 +138,11 @@ export const bff = {
     state.signedIn = false;
     state.account = CREDENTIALS;
     state.workspaces = [];
+    state.flags = [];
     server.resetHandlers();
   },
   answer: (
-    method: 'get' | 'post',
+    method: 'get' | 'post' | 'put',
     path: string,
     status: number,
     body?: object,

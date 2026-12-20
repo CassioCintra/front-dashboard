@@ -15,7 +15,7 @@ export interface WorkspaceChoice {
   workspaces: Workspace[];
 }
 
-const LOST_ACCESS = '/workspaces?lost-access';
+export const LOST_ACCESS = '/workspaces?lost-access';
 
 export async function homeLoader(): Promise<Response> {
   await requireSession();
@@ -58,19 +58,6 @@ export async function createAction({
         : 'Não foi possível criar o workspace agora. Tente de novo em instantes.',
     };
   }
-}
-
-export async function workspaceLoader({
-  params,
-}: {
-  params: { workspaceId?: string };
-}): Promise<Response | Workspace> {
-  await requireSession();
-  const workspaces = await listWorkspaces();
-  return (
-    workspaces.find(({ id }) => id === params.workspaceId) ??
-    redirect(LOST_ACCESS)
-  );
 }
 
 async function enter(workspaceId: string): Promise<Response> {
