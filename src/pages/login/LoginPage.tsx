@@ -2,7 +2,7 @@ import { Form, useActionData, useNavigation } from 'react-router';
 import { AccessLayout } from '../../components/AccessLayout';
 import { Button } from '../../components/Button';
 import { TextField } from '../../components/TextField';
-import { UsersIcon } from '../../components/UsersIcon';
+import { UsersIcon } from '../../components/icons';
 import type { LoginRefusal } from './login.route';
 import styles from './LoginPage.module.css';
 

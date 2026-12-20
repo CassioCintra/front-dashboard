@@ -33,7 +33,7 @@ O dashboard abre em `http://localhost:5173`. O `.env` tem duas variáveis:
 ```
 src/
 ├── api/         # chamadas ao BFF
-├── components/  # peças usadas em mais de uma tela
+├── components/  # peças usadas em mais de uma tela, uma pasta para cada
 ├── pages/       # uma pasta por tela, com a rota e o componente
 ├── styles/      # cores e fontes do tema
 └── routes.tsx
