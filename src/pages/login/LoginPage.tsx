@@ -1,22 +1,25 @@
-import { Form, useActionData, useNavigation } from 'react-router';
+import { Link } from 'react-router';
 import { AccessLayout } from '../../components/AccessLayout';
-import { Button } from '../../components/Button';
 import { TextField } from '../../components/TextField';
 import { UsersIcon } from '../../components/icons';
-import type { LoginRefusal } from './login.route';
+import { AccessForm } from '../../forms/AccessForm';
 import styles from './LoginPage.module.css';
 
 export function LoginPage() {
-  const refusal = useActionData<LoginRefusal>();
-  const submitting = useNavigation().state !== 'idle';
   return (
     <AccessLayout
       title="Entrar no Switchboard"
       description="Use sua conta corporativa para acessar seus workspaces."
+      footer={
+        <>
+          <span>Ainda não tem conta?</span>
+          <Link to="/register">Criar conta</Link>
+        </>
+      }
     >
-      <Form method="post" className={styles.form}>
+      <AccessForm submit="Entrar" submitting="Entrando…">
         <TextField
-          label="Nome de usuário"
+          label="E-mail ou nome de usuário"
           name="username"
           autoComplete="username"
           autoCapitalize="none"
@@ -32,15 +35,7 @@ export function LoginPage() {
           maxLength={255}
           required
         />
-        {refusal && !submitting && (
-          <p role="alert" className={styles.refusal}>
-            {refusal.message}
-          </p>
-        )}
-        <Button disabled={submitting}>
-          {submitting ? 'Entrando…' : 'Entrar'}
-        </Button>
-      </Form>
+      </AccessForm>
       <p className={styles.note}>
         <UsersIcon />
         Sessão protegida: expira após 30 min sem uso.

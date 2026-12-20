@@ -20,3 +20,9 @@
   background: var(--bg-base);
   color: var(--text-default);
 }
+
+.field small {
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 16px;
+}

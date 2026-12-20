@@ -1,21 +1,16 @@
 import { type ActionFunctionArgs, redirect } from 'react-router';
-import { RequestFailure } from '../../api/http';
+import { hasStatus } from '../../api/http';
 import { currentSession, login } from '../../api/session';
+import { fieldsOf, type Refusal, tooManyAttempts } from '../../forms/refusal';
 
-export interface LoginRefusal {
-  message: string;
-}
-
-export async function loginLoader(): Promise<Response | null> {
+export async function guestLoader(): Promise<Response | null> {
   return (await currentSession()) ? redirect('/') : null;
 }
 
 export async function loginAction({
   request,
-}: ActionFunctionArgs): Promise<Response | LoginRefusal> {
-  const { username, password } = Object.fromEntries(
-    await request.formData(),
-  ) as Record<string, string>;
+}: ActionFunctionArgs): Promise<Response | Refusal> {
+  const { username, password } = await fieldsOf(request);
   try {
     await login(username, password);
     return redirect('/');
@@ -25,16 +20,7 @@ export async function loginAction({
 }
 
 function reasonOf(error: unknown): string {
-  if (error instanceof RequestFailure) {
-    if (error.status === 400 || error.status === 401) {
-      return 'Nome de usuário ou senha incorretos.';
-    }
-    if (error.status === 429) {
-      const wait = error.retryAfterSeconds;
-      return wait
-        ? `Muitas tentativas. Tente de novo em ${wait} s.`
-        : 'Muitas tentativas. Tente de novo em instantes.';
-    }
-  }
+  if (hasStatus(error, 400, 401)) return 'Usuário ou senha incorretos.';
+  if (hasStatus(error, 429)) return tooManyAttempts(error);
   return 'Não foi possível entrar agora. Tente de novo em instantes.';
 }

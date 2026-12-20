@@ -1,0 +1,22 @@
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.purple {
+  background: linear-gradient(135deg, #796eda, #7e2491);
+}
+
+.blue {
+  background: linear-gradient(135deg, #00a6ae, #006aaf);
+}
+
+.green {
+  background: linear-gradient(135deg, #43a65f, #007c76);
+}
