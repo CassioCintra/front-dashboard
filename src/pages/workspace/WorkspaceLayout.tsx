@@ -34,11 +34,7 @@ export function WorkspaceLayout() {
         </Link>
         <nav aria-label="Workspace" className={styles.section}>
           <h2>Workspace</h2>
-          <NavLink
-            to={`/workspaces/${workspace.id}`}
-            end
-            className={styles.item}
-          >
+          <NavLink to={`/workspaces/${workspace.id}`} className={styles.item}>
             <FlagIcon />
             <span>Feature Flags</span>
             <span className={styles.count}>{flags.length}</span>

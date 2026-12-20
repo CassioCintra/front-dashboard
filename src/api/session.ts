@@ -1,5 +1,5 @@
 import { redirect } from 'react-router';
-import { hasStatus, json, request } from './http';
+import { complete, hasStatus, json, request } from './http';
 
 export interface User {
   id: string;
@@ -36,16 +36,18 @@ export async function requireSession(): Promise<Session> {
 }
 
 export async function login(username: string, password: string): Promise<void> {
-  await request('/auth/login', json({ username, password }));
+  await complete(request('/auth/login', json({ username, password })));
 }
 
 export async function register(registration: Registration): Promise<void> {
-  await request('/auth/register', json(registration));
+  await complete(request('/auth/register', json(registration)));
 }
 
 export async function logout(csrfToken: string): Promise<void> {
-  await request('/auth/logout', {
-    method: 'POST',
-    headers: { 'X-CSRF-Token': csrfToken },
-  });
+  await complete(
+    request('/auth/logout', {
+      method: 'POST',
+      headers: { 'X-CSRF-Token': csrfToken },
+    }),
+  );
 }

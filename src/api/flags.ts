@@ -1,5 +1,5 @@
 import { change } from './change';
-import { requestAsUser } from './http';
+import { complete, requestAsUser } from './http';
 
 export interface Flag {
   id: number;
@@ -8,7 +8,19 @@ export interface Flag {
   environments: Record<string, boolean> | null;
   tags: string[] | null;
   owner: string | null;
+  expiresAt: string | null;
   enabled: boolean;
+}
+
+export interface FlagDetails {
+  tags: string[];
+  owner?: string;
+  expiresAt?: string;
+}
+
+export interface NewFlag extends FlagDetails {
+  flagName: string;
+  serviceName: string;
 }
 
 export async function listFlags(workspaceId: string): Promise<Flag[]> {
@@ -22,12 +34,35 @@ export async function switchFlag(
   environment: string,
   enabled: boolean,
 ): Promise<void> {
-  const flag = `${flagsOf(workspaceId)}/${encodeURIComponent(flagName)}`;
-  await change(
-    `${flag}/environments/${encodeURIComponent(environment)}`,
-    { enabled },
-    'PUT',
+  await complete(
+    change(
+      `${flagOf(workspaceId, flagName)}/environments/${encodeURIComponent(environment)}`,
+      { enabled },
+      'PUT',
+    ),
   );
+}
+
+export async function createFlag(
+  workspaceId: string,
+  flag: NewFlag,
+): Promise<void> {
+  await complete(change(flagsOf(workspaceId), flag));
+}
+
+export async function updateFlag(
+  workspaceId: string,
+  flagName: string,
+  details: FlagDetails,
+): Promise<void> {
+  await complete(change(flagOf(workspaceId, flagName), details, 'PATCH'));
+}
+
+export async function deleteFlag(
+  workspaceId: string,
+  flagName: string,
+): Promise<void> {
+  await complete(change(flagOf(workspaceId, flagName), {}, 'DELETE'));
 }
 
 export function isOn(flag: Flag, environment: string): boolean {
@@ -40,4 +75,8 @@ export function isOn(flag: Flag, environment: string): boolean {
 
 function flagsOf(workspaceId: string): string {
   return `/api/workspaces/${encodeURIComponent(workspaceId)}/flags`;
+}
+
+function flagOf(workspaceId: string, flagName: string): string {
+  return `${flagsOf(workspaceId)}/${encodeURIComponent(flagName)}`;
 }

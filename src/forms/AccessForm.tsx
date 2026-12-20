@@ -7,10 +7,11 @@ import type { Refusal } from './refusal';
 interface Props {
   submit: string;
   submitting: string;
-  children: ReactNode;
+  danger?: boolean;
+  children?: ReactNode;
 }
 
-export function AccessForm({ submit, submitting, children }: Props) {
+export function AccessForm({ submit, submitting, danger, children }: Props) {
   const refusal = useActionData<Refusal>();
   const busy = useNavigation().state !== 'idle';
   return (
@@ -21,7 +22,9 @@ export function AccessForm({ submit, submitting, children }: Props) {
           {refusal.message}
         </p>
       )}
-      <Button disabled={busy}>{busy ? submitting : submit}</Button>
+      <Button variant={danger ? 'danger' : 'primary'} disabled={busy}>
+        {busy ? submitting : submit}
+      </Button>
     </Form>
   );
 }

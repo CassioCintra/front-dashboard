@@ -1,6 +1,9 @@
+import { Link } from 'react-router';
 import type { Flag } from '../../api/flags';
 import { ENVIRONMENTS } from '../workspace/environments';
+import { useOpenWorkspace } from '../workspace/workspace.route';
 import { EnvironmentSwitch } from './EnvironmentSwitch';
+import { flagPath } from './paths';
 import styles from './FlagTable.module.css';
 
 interface Props {
@@ -9,6 +12,7 @@ interface Props {
 }
 
 export function FlagTable({ flags, readOnly }: Props) {
+  const { workspace } = useOpenWorkspace();
   return (
     <table className={styles.table}>
       <thead>
@@ -23,7 +27,12 @@ export function FlagTable({ flags, readOnly }: Props) {
         {flags.map((flag) => (
           <tr key={flag.id}>
             <th scope="row">
-              <span className={styles.name}>{flag.flagName}</span>
+              <Link
+                to={flagPath(workspace.id, flag.flagName)}
+                className={styles.name}
+              >
+                {flag.flagName}
+              </Link>
               {flag.tags && flag.tags.length > 0 && (
                 <span className={styles.tags}>{flag.tags.join(' · ')}</span>
               )}

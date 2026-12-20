@@ -1,6 +1,15 @@
 import { redirect, type RouteObject } from 'react-router';
 import { ErrorPage } from './pages/error/ErrorPage';
-import { switchAction } from './pages/flags/flags.route';
+import { CreateFlagDrawer } from './pages/flags/CreateFlagDrawer';
+import { DeleteFlagDrawer } from './pages/flags/DeleteFlagDrawer';
+import { EditFlagDrawer } from './pages/flags/EditFlagDrawer';
+import { FlagDetailsDrawer } from './pages/flags/FlagDetailsDrawer';
+import {
+  createFlagAction,
+  deleteFlagAction,
+  editFlagAction,
+  switchAction,
+} from './pages/flags/flags.route';
 import { FlagsPage } from './pages/flags/FlagsPage';
 import { guestLoader, loginAction } from './pages/login/login.route';
 import { LoginPage } from './pages/login/LoginPage';
@@ -61,7 +70,37 @@ export const routes: RouteObject[] = [
         loader: workspaceLoader,
         element: <WorkspaceLayout />,
         children: [
-          { index: true, action: switchAction, element: <FlagsPage /> },
+          {
+            element: <FlagsPage />,
+            children: [
+              { index: true, element: null },
+              {
+                path: 'flags/new',
+                action: createFlagAction,
+                element: <CreateFlagDrawer />,
+              },
+              {
+                path: 'flags/by-name/:flagName',
+                element: <FlagDetailsDrawer />,
+              },
+              {
+                path: 'flags/by-name/:flagName/edit',
+                action: editFlagAction,
+                element: <EditFlagDrawer />,
+              },
+              {
+                path: 'flags/by-name/:flagName/delete',
+                action: deleteFlagAction,
+                element: <DeleteFlagDrawer />,
+              },
+            ],
+          },
+          {
+            path: 'flags/by-name/:flagName/environments/:environment',
+            loader: toHome,
+            action: switchAction,
+            element: null,
+          },
         ],
       },
       { path: '*', loader: toHome, element: null },
