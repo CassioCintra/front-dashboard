@@ -36,6 +36,7 @@
 
 .name {
   display: block;
+  color: var(--text-default);
   font: 500 13px/17px var(--font-mono);
 }
 

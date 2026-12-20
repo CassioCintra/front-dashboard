@@ -1,11 +1,12 @@
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
-import type { Flag } from '../../src/api/flags';
+import type { Flag, NewFlag } from '../../src/api/flags';
 import type { Registration } from '../../src/api/session';
 import type { Workspace } from '../../src/api/workspaces';
 
 export const CREDENTIALS = { username: 'ana', password: 'password-123' };
 const CSRF_TOKEN = 'csrf-token';
+const FLAG_PATH = '*/api/workspaces/:id/flags/:name';
 
 const state = {
   signedIn: false,
@@ -75,6 +76,38 @@ const server = setupServer(
   http.get('*/api/workspaces/:id/flags', () =>
     state.signedIn ? HttpResponse.json(state.flags) : empty(401),
   ),
+  http.post('*/api/workspaces/:id/flags', async ({ request }) => {
+    const refusal = refused(request);
+    if (refusal) return refusal;
+    const { flagName, ...details } = (await request.json()) as NewFlag;
+    if (state.flags.some((flag) => flag.flagName === flagName)) {
+      return empty(409);
+    }
+    const flag = flagNamed(flagName, {
+      ...details,
+      environments: {},
+      enabled: false,
+    });
+    state.flags.push(flag);
+    return HttpResponse.json(flag, { status: 201 });
+  }),
+  http.patch(FLAG_PATH, async ({ request, params }) => {
+    const refusal = refused(request);
+    if (refusal) return refusal;
+    const flag = state.flags.find(({ flagName }) => flagName === params.name);
+    if (!flag) return empty(404);
+    return HttpResponse.json(
+      Object.assign(flag, (await request.json()) as Partial<Flag>),
+    );
+  }),
+  http.delete(FLAG_PATH, ({ request, params }) => {
+    const refusal = refused(request);
+    if (refusal) return refusal;
+    const kept = state.flags.filter(({ flagName }) => flagName !== params.name);
+    const found = kept.length < state.flags.length;
+    state.flags = kept;
+    return empty(found ? 204 : 404);
+  }),
   http.put(
     '*/api/workspaces/:id/flags/:name/environments/:environment',
     async ({ request, params }) => {
@@ -101,6 +134,7 @@ function flagNamed(flagName: string, changes: Partial<Flag> = {}): Flag {
     environments: { prod: false, staging: false, dev: false },
     tags: [],
     owner: null,
+    expiresAt: null,
     enabled: true,
     ...changes,
   };
@@ -142,7 +176,7 @@ export const bff = {
     server.resetHandlers();
   },
   answer: (
-    method: 'get' | 'post' | 'put',
+    method: 'get' | 'post' | 'put' | 'patch' | 'delete',
     path: string,
     status: number,
     body?: object,

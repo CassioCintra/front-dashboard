@@ -1,0 +1,54 @@
+.drawer[open] {
+  display: flex;
+}
+
+.drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  flex-direction: column;
+  gap: 18px;
+  width: min(560px, 100vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 18px 22px;
+  border: 0;
+  border-left: 1px solid var(--border-default);
+  background: var(--bg-elev);
+  color: var(--text-default);
+  overflow-y: auto;
+}
+
+.drawer::backdrop {
+  background: rgb(0 0 0 / 50%);
+}
+
+.title {
+  padding-right: 40px;
+  font-size: 15px;
+  line-height: 26px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--bg-elev-2);
+  color: var(--text-default);
+}

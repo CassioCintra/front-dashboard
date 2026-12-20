@@ -4,3 +4,9 @@ import { bff } from './support/bff';
 beforeAll(() => bff.server.listen({ onUnhandledFrame: 'error' }));
 beforeEach(() => bff.reset());
 afterAll(() => bff.server.close());
+
+Object.assign(HTMLDialogElement.prototype, {
+  showModal(this: HTMLDialogElement) {
+    this.open = true;
+  },
+});

@@ -1,20 +1,47 @@
 .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   height: 36px;
   padding: 0 14px;
-  border: 0;
+  border: 1px solid transparent;
   border-radius: 6px;
-  background: var(--text-default);
-  color: var(--text-on-primary);
+  font-size: 13px;
+  line-height: 17px;
   font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
 }
 
 .button:hover {
   opacity: 0.9;
+  text-decoration: none;
 }
 
 .button:disabled {
   opacity: 0.6;
   cursor: default;
+}
+
+.primary {
+  background: var(--text-default);
+  color: var(--text-on-primary);
+}
+
+.secondary,
+.danger {
+  border-color: var(--border-default);
+  background: var(--bg-elev);
+  color: var(--text-default);
+}
+
+.danger {
+  color: var(--text-danger);
+}
+
+.compact {
+  width: auto;
+  height: 30px;
+  padding: 0 12px;
 }

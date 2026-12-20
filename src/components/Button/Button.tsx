@@ -1,6 +1,14 @@
 import type { ButtonHTMLAttributes } from 'react';
-import styles from './Button.module.css';
+import { type ButtonStyle, classOf } from './style';
 
-export function Button(props: ButtonHTMLAttributes<HTMLButtonElement>) {
-  return <button type="submit" {...props} className={styles.button} />;
+type Props = ButtonHTMLAttributes<HTMLButtonElement> & ButtonStyle;
+
+export function Button({ variant, compact, ...props }: Props) {
+  return (
+    <button
+      type="submit"
+      {...props}
+      className={classOf({ variant, compact })}
+    />
+  );
 }
