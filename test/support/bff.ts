@@ -2,7 +2,7 @@ import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { empty, fakeBff, handlers } from './fake-bff';
 
-export { CREDENTIALS, workspaceNamed } from './fake-bff';
+export { CREDENTIALS, inviteTo, memberNamed, workspaceNamed } from './fake-bff';
 
 const server = setupServer(...handlers);
 
@@ -11,6 +11,9 @@ export const bff = {
   workspaces: () => fakeBff.state().workspaces,
   signIn: fakeBff.signIn,
   flags: () => fakeBff.state().flags,
+  members: () => fakeBff.state().members,
+  invites: () => fakeBff.state().invites,
+  seed: fakeBff.seed,
   addFlag: fakeBff.addFlag,
   expireSession: fakeBff.expireSession,
   reset: () => {

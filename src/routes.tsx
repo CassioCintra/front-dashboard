@@ -14,8 +14,22 @@ import { FlagsPage } from './pages/flags/FlagsPage';
 import { guestLoader, loginAction } from './pages/login/login.route';
 import { LoginPage } from './pages/login/LoginPage';
 import { logoutAction } from './pages/logout.route';
+import { InviteDrawer } from './pages/members/InviteDrawer';
+import {
+  inviteAction,
+  MEMBERS_ROUTE,
+  membersLoader,
+  removeMemberAction,
+  resendAction,
+  revokeAction,
+  roleAction,
+} from './pages/members/members.route';
+import { MembersPage } from './pages/members/MembersPage';
+import { membersPath } from './pages/members/paths';
+import { RemoveMemberDrawer } from './pages/members/RemoveMemberDrawer';
 import { registerAction } from './pages/register/register.route';
 import { RegisterPage } from './pages/register/RegisterPage';
+import { SettingsLayout } from './pages/settings/SettingsLayout';
 import {
   WORKSPACE_ROUTE,
   workspaceLoader,
@@ -99,6 +113,55 @@ export const routes: RouteObject[] = [
             path: 'flags/by-name/:flagName/environments/:environment',
             loader: toHome,
             action: switchAction,
+            element: null,
+          },
+          {
+            path: 'settings',
+            element: <SettingsLayout />,
+            children: [
+              {
+                index: true,
+                loader: ({ params }) =>
+                  redirect(membersPath(params.workspaceId!)),
+                element: null,
+              },
+              {
+                id: MEMBERS_ROUTE,
+                path: 'members',
+                loader: membersLoader,
+                element: <MembersPage />,
+                children: [
+                  { index: true, element: null },
+                  {
+                    path: 'invite',
+                    action: inviteAction,
+                    element: <InviteDrawer />,
+                  },
+                  {
+                    path: ':userId/remove',
+                    action: removeMemberAction,
+                    element: <RemoveMemberDrawer />,
+                  },
+                ],
+              },
+            ],
+          },
+          {
+            path: 'settings/members/:userId/role',
+            loader: toHome,
+            action: roleAction,
+            element: null,
+          },
+          {
+            path: 'settings/invites/:inviteId/resend',
+            loader: toHome,
+            action: resendAction,
+            element: null,
+          },
+          {
+            path: 'settings/invites/:inviteId/revoke',
+            loader: toHome,
+            action: revokeAction,
             element: null,
           },
         ],

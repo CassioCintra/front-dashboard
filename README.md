@@ -14,6 +14,7 @@ Dashboard do Switchboard, em React + Vite. O navegador fala só com este endere�
 | `/workspaces/{id}` | flags do workspace: filtrar, buscar e ligar ou desligar por ambiente |
 | `/workspaces/{id}/flags/new` | criação de uma flag |
 | `/workspaces/{id}/flags/by-name/{nome}` | detalhes da flag, com `/edit` para editar e `/delete` para apagar |
+| `/workspaces/{id}/settings/members` | membros, papéis e convites pendentes; `/invite` convida e `/{userId}/remove` remove (ADMIN) |
 
 Sem sessão, qualquer endereço leva ao login. As cores seguem o tema claro ou escuro do sistema.
 

@@ -1,17 +1,24 @@
 import { http, HttpResponse } from 'msw';
 import type { Flag, NewFlag } from '../../src/api/flags';
+import type { Invite } from '../../src/api/invites';
+import type { Member } from '../../src/api/members';
 import type { Registration } from '../../src/api/session';
-import type { Workspace } from '../../src/api/workspaces';
+import type { Role, Workspace } from '../../src/api/workspaces';
 
 export const CREDENTIALS = { username: 'ana', password: 'password-123' };
 const CSRF_TOKEN = 'csrf-token';
 const FLAG_PATH = '*/api/workspaces/:id/flags/:name';
+const MEMBER_PATH = '*/api/workspaces/:id/members/:userId';
+const INVITES_PATH = '*/api/workspaces/:id/invites';
+const INVITE_VALIDITY = 72 * 60 * 60 * 1000;
 
 const state = {
   signedIn: false,
   account: CREDENTIALS,
   workspaces: [] as Workspace[],
   flags: [] as Flag[],
+  members: [] as Member[],
+  invites: [] as Invite[],
 };
 
 export const empty = (status: number, headers?: Record<string, string>) =>
@@ -22,6 +29,16 @@ const refused = (request: Request) =>
     : request.headers.get('X-CSRF-Token') !== CSRF_TOKEN
       ? empty(403)
       : undefined;
+const roleIn = (workspaceId: unknown) =>
+  state.workspaces.find(({ id }) => id === workspaceId)?.role;
+const adminRefusal = (request: Request, workspaceId: unknown) =>
+  refused(request) ??
+  (roleIn(workspaceId) === 'ADMIN' ? undefined : empty(403));
+const lastAdmin = (userId: unknown) =>
+  state.members.filter(({ role }) => role === 'ADMIN').length === 1 &&
+  state.members.find((member) => member.userId === userId)?.role === 'ADMIN';
+const inviteValidUntil = () =>
+  new Date(Date.now() + INVITE_VALIDITY).toISOString();
 
 export const handlers = [
   http.get('*/api/session', () =>
@@ -123,6 +140,66 @@ export const handlers = [
       return HttpResponse.json(flag);
     },
   ),
+  http.get('*/api/workspaces/:id/members', () =>
+    state.signedIn ? HttpResponse.json(state.members) : empty(401),
+  ),
+  http.patch(`${MEMBER_PATH}/role`, async ({ request, params }) => {
+    const refusal = adminRefusal(request, params.id);
+    if (refusal) return refusal;
+    const member = state.members.find(({ userId }) => userId === params.userId);
+    if (!member) return empty(404);
+    const { role } = (await request.json()) as { role: Role };
+    if (role !== 'ADMIN' && lastAdmin(member.userId)) return empty(409);
+    member.role = role;
+    return empty(204);
+  }),
+  http.delete(MEMBER_PATH, ({ request, params }) => {
+    const refusal = adminRefusal(request, params.id);
+    if (refusal) return refusal;
+    if (!state.members.some(({ userId }) => userId === params.userId)) {
+      return empty(404);
+    }
+    if (lastAdmin(params.userId)) return empty(409);
+    state.members = state.members.filter(
+      ({ userId }) => userId !== params.userId,
+    );
+    return empty(204);
+  }),
+  http.get(INVITES_PATH, ({ params }) =>
+    !state.signedIn
+      ? empty(401)
+      : roleIn(params.id) === 'ADMIN'
+        ? HttpResponse.json(state.invites)
+        : empty(403),
+  ),
+  http.post(INVITES_PATH, async ({ request, params }) => {
+    const refusal = adminRefusal(request, params.id);
+    if (refusal) return refusal;
+    const { email, role } = (await request.json()) as Invite;
+    if (state.invites.some((invite) => invite.email === email)) {
+      return empty(409);
+    }
+    const invite = inviteTo(email, { role, invitedBy: 'Ana Lima' });
+    state.invites.push(invite);
+    return HttpResponse.json(invite, { status: 201 });
+  }),
+  http.post(`${INVITES_PATH}/:inviteId/resend`, ({ request, params }) => {
+    const refusal = adminRefusal(request, params.id);
+    if (refusal) return refusal;
+    const invite = state.invites.find(({ id }) => id === params.inviteId);
+    if (!invite) return empty(404);
+    invite.expiresAt = inviteValidUntil();
+    invite.status = 'PENDING';
+    return HttpResponse.json(invite);
+  }),
+  http.delete(`${INVITES_PATH}/:inviteId`, ({ request, params }) => {
+    const refusal = adminRefusal(request, params.id);
+    if (refusal) return refusal;
+    const kept = state.invites.filter(({ id }) => id !== params.inviteId);
+    const found = kept.length < state.invites.length;
+    state.invites = kept;
+    return empty(found ? 204 : 404);
+  }),
 ];
 
 function flagNamed(flagName: string, changes: Partial<Flag> = {}): Flag {
@@ -135,6 +212,35 @@ function flagNamed(flagName: string, changes: Partial<Flag> = {}): Flag {
     owner: null,
     expiresAt: null,
     enabled: true,
+    ...changes,
+  };
+}
+
+export function memberNamed(
+  name: string,
+  changes: Partial<Member> = {},
+): Member {
+  const userId = name.toLowerCase().split(' ')[0];
+  return {
+    userId,
+    email: `${userId}@example.com`,
+    name,
+    role: 'EDITOR',
+    joinedAt: '2026-12-01T12:00:00Z',
+    lastAccessedAt: null,
+    ...changes,
+  };
+}
+
+export function inviteTo(email: string, changes: Partial<Invite> = {}): Invite {
+  return {
+    id: `invite-${email}`,
+    email,
+    role: 'EDITOR',
+    status: 'PENDING',
+    expiresAt: inviteValidUntil(),
+    createdAt: new Date().toISOString(),
+    invitedBy: null,
     ...changes,
   };
 }
@@ -173,5 +279,7 @@ export const fakeBff = {
     state.account = CREDENTIALS;
     state.workspaces = [];
     state.flags = [];
+    state.members = [];
+    state.invites = [];
   },
 };

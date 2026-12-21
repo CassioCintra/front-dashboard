@@ -1,14 +1,16 @@
-import { Link, NavLink, Outlet } from 'react-router';
+import { Link, NavLink, Outlet, useMatch } from 'react-router';
 import { isOn } from '../../api/flags';
-import { ChevronIcon, FlagIcon } from '../../components/icons';
+import { ChevronIcon, FlagIcon, SettingsIcon } from '../../components/icons';
 import { LogoutForm } from '../../components/LogoutForm';
 import { initialsOf } from '../../text/initials';
+import { membersPath } from '../members/paths';
 import { ENVIRONMENTS } from './environments';
 import { useOpenWorkspace } from './workspace.route';
 import styles from './WorkspaceLayout.module.css';
 
 export function WorkspaceLayout() {
   const { user, workspace, flags } = useOpenWorkspace();
+  const inSettings = useMatch('/workspaces/:workspaceId/settings/*');
   return (
     <div className={styles.page}>
       <aside className={styles.sidebar}>
@@ -34,10 +36,18 @@ export function WorkspaceLayout() {
         </Link>
         <nav aria-label="Workspace" className={styles.section}>
           <h2>Workspace</h2>
-          <NavLink to={`/workspaces/${workspace.id}`} className={styles.item}>
+          <Link
+            to={`/workspaces/${workspace.id}`}
+            className={inSettings ? styles.item : `${styles.item} active`}
+            aria-current={inSettings ? undefined : 'page'}
+          >
             <FlagIcon />
             <span>Feature Flags</span>
             <span className={styles.count}>{flags.length}</span>
+          </Link>
+          <NavLink to={membersPath(workspace.id)} className={styles.item}>
+            <SettingsIcon />
+            <span>Configurações</span>
           </NavLink>
         </nav>
         <section className={`${styles.section} ${styles.environments}`}>
