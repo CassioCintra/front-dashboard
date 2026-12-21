@@ -55,4 +55,4 @@ src/
 
 ## No cluster
 
-As variáveis ficam em `k8s/<ambiente>.env` e são publicadas junto com a imagem. Para mudar só um valor, use um commit `fix` ou `feat`; os outros tipos não geram versão.
+As variáveis ficam em `k8s/<ambiente>.env`. Para mudar só um valor, faça o merge na `main` com um commit `chore` (não gera versão) e rode o job `deploy` do Jenkins com o serviço e a versão em branco. Todo deploy, automático ou manual, usa as variáveis da `main` daquele momento.
