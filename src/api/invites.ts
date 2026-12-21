@@ -4,6 +4,10 @@ import type { Role } from './workspaces';
 
 export type InviteStatus = 'PENDING' | 'ACCEPTED' | 'EXPIRED' | 'REVOKED';
 
+export type InviteEmailStatus = 'SENDING' | 'SENT' | 'FAILED';
+
+export type InviteEmailFailure = 'REJECTED' | 'UNAVAILABLE';
+
 export interface Invite {
   id: string;
   email: string;
@@ -12,6 +16,8 @@ export interface Invite {
   expiresAt: string;
   createdAt: string;
   invitedBy: string | null;
+  emailStatus: InviteEmailStatus;
+  emailFailure: InviteEmailFailure | null;
 }
 
 export async function listInvites(workspaceId: string): Promise<Invite[]> {

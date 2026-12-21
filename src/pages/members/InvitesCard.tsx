@@ -1,4 +1,5 @@
-import { useFetcher } from 'react-router';
+import { useEffect } from 'react';
+import { useFetcher, useRevalidator } from 'react-router';
 import type { Invite } from '../../api/invites';
 import { Button } from '../../components/Button';
 import { TrashIcon } from '../../components/icons';
@@ -9,7 +10,10 @@ import { describeExpiration, hasExpired } from './expiration';
 import { invitePath } from './paths';
 import styles from './Card.module.css';
 
+export const SENDING_REFRESH_MS = 5000;
+
 export function InvitesCard({ invites }: { invites: Invite[] }) {
+  useRefreshWhileSending(invites);
   return (
     <section className={styles.card} aria-labelledby="invites-title">
       <header className={styles.head}>
@@ -47,6 +51,7 @@ function InviteRow({ invite }: { invite: Invite }) {
         {invite.invitedBy && (
           <span className={styles.note}>convite de {invite.invitedBy}</span>
         )}
+        <EmailStatus invite={invite} />
       </span>
       <span className={styles.role}>
         <RoleBadge role={invite.role} />
@@ -85,6 +90,41 @@ function InviteRow({ invite }: { invite: Invite }) {
       )}
     </li>
   );
+}
+
+function EmailStatus({ invite }: { invite: Invite }) {
+  if (invite.emailStatus === 'FAILED') {
+    return (
+      <span className={styles.failed}>
+        Falha no envio: {describeFailure(invite)}. Reenviar tenta de novo.
+      </span>
+    );
+  }
+  return (
+    <span className={styles.note}>
+      {invite.emailStatus === 'SENDING'
+        ? 'Enviando o e-mail…'
+        : 'E-mail enviado'}
+    </span>
+  );
+}
+
+function describeFailure(invite: Invite): string {
+  return invite.emailFailure === 'REJECTED'
+    ? 'o provedor recusou o endereço'
+    : 'o provedor não respondeu';
+}
+
+function useRefreshWhileSending(invites: Invite[]) {
+  const { revalidate } = useRevalidator();
+  const sending = invites.some(({ emailStatus }) => emailStatus === 'SENDING');
+  useEffect(() => {
+    if (!sending) return;
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') void revalidate();
+    }, SENDING_REFRESH_MS);
+    return () => clearInterval(timer);
+  }, [sending, revalidate]);
 }
 
 function describeCount(count: number): string {

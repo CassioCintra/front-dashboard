@@ -213,7 +213,11 @@ export const handlers = [
     if (state.invites.some((invite) => invite.email === email)) {
       return empty(409);
     }
-    const invite = inviteTo(email, { role, invitedBy: 'Ana Lima' });
+    const invite = inviteTo(email, {
+      role,
+      invitedBy: 'Ana Lima',
+      emailStatus: 'SENDING',
+    });
     state.invites.push(invite);
     return HttpResponse.json(invite, { status: 201 });
   }),
@@ -224,6 +228,8 @@ export const handlers = [
     if (!invite) return empty(404);
     invite.expiresAt = inviteValidUntil();
     invite.status = 'PENDING';
+    invite.emailStatus = 'SENDING';
+    invite.emailFailure = null;
     return HttpResponse.json(invite);
   }),
   http.delete(`${INVITES_PATH}/:inviteId`, ({ request, params }) => {
@@ -275,6 +281,8 @@ export function inviteTo(email: string, changes: Partial<Invite> = {}): Invite {
     expiresAt: inviteValidUntil(),
     createdAt: new Date().toISOString(),
     invitedBy: null,
+    emailStatus: 'SENT',
+    emailFailure: null,
     ...changes,
   };
 }
@@ -319,6 +327,11 @@ export const fakeBff = {
         ...changes,
       },
     };
+  },
+  deliverEmails: (changes: Pick<Invite, 'emailStatus' | 'emailFailure'>) => {
+    for (const invite of state.invites) {
+      if (invite.emailStatus === 'SENDING') Object.assign(invite, changes);
+    }
   },
   expireSession: () => {
     state.signedIn = false;

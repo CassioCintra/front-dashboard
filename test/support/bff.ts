@@ -21,6 +21,7 @@ export const bff = {
   invites: () => fakeBff.state().invites,
   seed: fakeBff.seed,
   receiveInvite: fakeBff.receiveInvite,
+  deliverEmails: fakeBff.deliverEmails,
   received: () => fakeBff.state().received,
   addFlag: fakeBff.addFlag,
   expireSession: fakeBff.expireSession,

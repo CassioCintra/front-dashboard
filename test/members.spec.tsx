@@ -1,7 +1,8 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { Role } from '../src/api/workspaces';
 import { describeExpiration } from '../src/pages/members/expiration';
+import { SENDING_REFRESH_MS } from '../src/pages/members/InvitesCard';
 import { heading, open } from './support/app';
 import { bff, inviteTo, memberNamed, workspaceNamed } from './support/bff';
 
@@ -24,6 +25,8 @@ function openMembers(role: Role = 'ADMIN', path = '') {
       inviteTo('velho@example.com', {
         role: 'VIEWER',
         expiresAt: new Date(Date.now() - 25 * HOUR).toISOString(),
+        emailStatus: 'FAILED',
+        emailFailure: 'REJECTED',
       }),
     ],
   });
@@ -175,6 +178,77 @@ describe('Invites', () => {
     ).toBeVisible();
   });
 
+  it('should show how the e-mail of each invite went', async () => {
+    openMembers();
+    await screen.findByText('novo@example.com');
+    expect(rowOf('novo@example.com').getByText('E-mail enviado')).toBeVisible();
+    expect(
+      rowOf('velho@example.com').getByText(
+        'Falha no envio: o provedor recusou o endereço. Reenviar tenta de novo.',
+      ),
+    ).toBeVisible();
+  });
+
+  it('should tell when the provider did not answer', async () => {
+    openMembers();
+    bff.seed({
+      invites: [
+        inviteTo('dani@example.com', {
+          emailStatus: 'FAILED',
+          emailFailure: 'UNAVAILABLE',
+        }),
+      ],
+    });
+    expect(
+      await screen.findByText(
+        'Falha no envio: o provedor não respondeu. Reenviar tenta de novo.',
+      ),
+    ).toBeVisible();
+  });
+
+  it('should follow the e-mail while it is being sent', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      openMembers('ADMIN', '/invite');
+      const drawer = within(
+        await screen.findByRole('dialog', {
+          name: 'Convidar para o workspace',
+        }),
+      );
+      await userEvent.type(drawer.getByLabelText('E-mail'), 'dani@example.com');
+      await userEvent.click(
+        drawer.getByRole('button', { name: 'Enviar convite' }),
+      );
+      expect(await screen.findByText('Enviando o e-mail…')).toBeVisible();
+      bff.deliverEmails({ emailStatus: 'SENT', emailFailure: null });
+      await act(() => vi.advanceTimersByTimeAsync(SENDING_REFRESH_MS));
+      expect(
+        await rowOf('dani@example.com').findByText('E-mail enviado'),
+      ).toBeVisible();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('should stop following once every e-mail is settled', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      let lists = 0;
+      openMembers();
+      bff.server.events.on('request:start', ({ request }) => {
+        if (request.method === 'GET' && request.url.endsWith('/invites'))
+          lists++;
+      });
+      await screen.findByText('novo@example.com');
+      const before = lists;
+      await act(() => vi.advanceTimersByTimeAsync(3 * SENDING_REFRESH_MS));
+      expect(lists).toBe(before);
+    } finally {
+      bff.server.events.removeAllListeners();
+      vi.useRealTimers();
+    }
+  });
+
   it('should invite by e-mail with the chosen role', async () => {
     const router = openMembers();
     await userEvent.click(
@@ -219,6 +293,9 @@ describe('Invites', () => {
     );
     expect(
       await rowOf('velho@example.com').findByText('expira em 2 dias'),
+    ).toBeVisible();
+    expect(
+      rowOf('velho@example.com').getByText('Enviando o e-mail…'),
     ).toBeVisible();
   });
 
