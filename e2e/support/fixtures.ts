@@ -5,6 +5,8 @@ import {
   type Page,
 } from '@playwright/test';
 import type { Flag } from '../../src/api/flags';
+import type { Invite } from '../../src/api/invites';
+import type { Member } from '../../src/api/members';
 import type { Workspace } from '../../src/api/workspaces';
 import { FAKE_BFF_URL } from './ports';
 
@@ -12,6 +14,8 @@ interface FakeState {
   signedIn: boolean;
   workspaces: Workspace[];
   flags: Flag[];
+  members: Member[];
+  invites: Invite[];
 }
 
 class FakeBff {
@@ -49,7 +53,9 @@ export async function logIn(page: Page, { username, password } = CREDENTIALS) {
   await page.goto('/login');
   await page.getByLabel('E-mail ou nome de usuário').fill(username);
   await page.getByLabel('Senha').fill(password);
+  const answer = page.waitForResponse('**/auth/login');
   await page.getByRole('button', { name: 'Entrar' }).click();
+  await answer;
 }
 
 export const test = base.extend<{ bff: FakeBff }>({
