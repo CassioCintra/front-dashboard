@@ -8,12 +8,13 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"test/**/*.{ts,tsx}\" \"e2e/**/*.ts\" playwright.config.ts",
-    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"test/**/*.{ts,tsx}\" \"e2e/**/*.ts\" playwright.config.ts",
-    "lint": "oxlint --type-aware --deny-warnings src/ test/ e2e/ playwright.config.ts",
+    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"test/**/*.{ts,tsx}\" \"e2e/**/*.ts\" \"e2e-prod/**/*.ts\" playwright.config.ts playwright.prod.config.ts",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"test/**/*.{ts,tsx}\" \"e2e/**/*.ts\" \"e2e-prod/**/*.ts\" playwright.config.ts playwright.prod.config.ts",
+    "lint": "oxlint --type-aware --deny-warnings src/ test/ e2e/ e2e-prod/ playwright.config.ts playwright.prod.config.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
+    "e2e:prod": "playwright test --config playwright.prod.config.ts",
     "verify": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build"
   },
   "engines": {

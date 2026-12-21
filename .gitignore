@@ -4,6 +4,7 @@ coverage/
 reports/
 *.tsbuildinfo
 .env
+.env.prod
 
 .idea/
 *.iml
@@ -12,3 +13,4 @@ reports/
 .ai/
 test-results/
 playwright-report/
+playwright-report-prod/
