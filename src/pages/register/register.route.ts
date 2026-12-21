@@ -1,12 +1,25 @@
 import { type ActionFunctionArgs, redirect } from 'react-router';
 import { hasStatus } from '../../api/http';
-import { login, register } from '../../api/session';
+import { currentSession, login, register } from '../../api/session';
 import { fieldsOf, type Refusal, tooManyAttempts } from '../../forms/refusal';
+import { afterLogin, pendingInvite } from '../invite/pending-invite';
 
 const CONFLICTS: Record<string, string> = {
   'The username is already in use.': 'Esse nome de usuário já está em uso.',
   'The email is already in use.': 'Esse e-mail já está em uso.',
 };
+
+export interface RegisterForm {
+  invitedEmail: string | null;
+}
+
+export async function registerLoader(): Promise<RegisterForm | Response> {
+  if (await currentSession()) return redirect('/');
+  const invite = pendingInvite();
+  return {
+    invitedEmail: invite?.acceptAfterLogin ? (invite.email ?? null) : null,
+  };
+}
 
 export async function registerAction({
   request,
@@ -19,7 +32,7 @@ export async function registerAction({
   }
   try {
     await login(username, password);
-    return redirect('/');
+    return redirect(afterLogin());
   } catch {
     return redirect('/login');
   }

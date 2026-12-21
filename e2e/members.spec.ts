@@ -37,6 +37,14 @@ test('should invite, change roles and remove members', async ({
   await expect(drawer).toBeHidden();
   const invites = page.getByRole('region', { name: 'Convites pendentes' });
   await expect(invites.getByText('dani@example.com')).toBeVisible();
+  await expect(invites.getByText('Enviando o e-mail…')).toBeVisible();
+  const { invites: sending } = await bff.state();
+  await bff.seed({
+    invites: sending.map((invite) => ({ ...invite, emailStatus: 'SENT' })),
+  });
+  await expect(invites.getByText('Enviando o e-mail…')).toBeHidden({
+    timeout: 10_000,
+  });
 
   await invites
     .getByRole('button', { name: 'Revogar o convite de velho@example.com' })

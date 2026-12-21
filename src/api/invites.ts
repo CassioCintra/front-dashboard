@@ -1,8 +1,12 @@
 import { change } from './change';
-import { complete, requestAsUser } from './http';
+import { complete, hasStatus, json, request, requestAsUser } from './http';
 import type { Role } from './workspaces';
 
 export type InviteStatus = 'PENDING' | 'ACCEPTED' | 'EXPIRED' | 'REVOKED';
+
+export type InviteEmailStatus = 'SENDING' | 'SENT' | 'FAILED';
+
+export type InviteEmailFailure = 'REJECTED' | 'UNAVAILABLE';
 
 export interface Invite {
   id: string;
@@ -12,6 +16,8 @@ export interface Invite {
   expiresAt: string;
   createdAt: string;
   invitedBy: string | null;
+  emailStatus: InviteEmailStatus;
+  emailFailure: InviteEmailFailure | null;
 }
 
 export async function listInvites(workspaceId: string): Promise<Invite[]> {
@@ -47,4 +53,30 @@ function invitesOf(workspaceId: string): string {
 
 function inviteOf(workspaceId: string, inviteId: string): string {
   return `${invitesOf(workspaceId)}/${encodeURIComponent(inviteId)}`;
+}
+
+export interface ReceivedInvite {
+  email: string;
+  workspaceName: string;
+  role: Role;
+  expiresAt: string;
+  status: InviteStatus;
+  invitedBy: string | null;
+}
+
+export async function findInvite(
+  token: string,
+): Promise<ReceivedInvite | null> {
+  try {
+    const response = await request('/api/invites/info', json({ token }));
+    return (await response.json()) as ReceivedInvite;
+  } catch (error) {
+    if (hasStatus(error, 400, 404)) return null;
+    throw error;
+  }
+}
+
+export async function acceptInvite(token: string): Promise<string> {
+  const response = await change('/api/invites/accept', { token });
+  return ((await response.json()) as { workspaceId: string }).workspaceId;
 }

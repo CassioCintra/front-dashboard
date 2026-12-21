@@ -8,6 +8,7 @@ Dashboard do Switchboard, em React + Vite. O navegador fala só com este endere�
 |---|---|
 | `/login` | entrada com e-mail ou nome de usuário |
 | `/register` | cadastro, que já entra com a conta nova |
+| `/invites#{token}` | convite recebido por e-mail: mostra quem convidou, o workspace e o papel. Logado com o e-mail do convite, aceita com um clique; sem sessão, "Entrar e aceitar" ou "Criar conta e aceitar" aceitam logo depois do login ou do cadastro (o cadastro já vem com o e-mail do convite). Mostra também convite vencido ou que não vale mais. O token fica depois do `#`, que não vai ao servidor, e só na aba enquanto a pessoa entra |
 | `/` | abre o último workspace usado, leva à escolha ou, sem nenhum, à criação |
 | `/workspaces` | escolha do workspace |
 | `/workspaces/new` | criação de um workspace |
@@ -55,4 +56,4 @@ src/
 
 ## No cluster
 
-As variáveis ficam em `k8s/<ambiente>.env` e são publicadas junto com a imagem. Para mudar só um valor, use um commit `fix` ou `feat`; os outros tipos não geram versão.
+As variáveis ficam em `k8s/<ambiente>.env`. Para mudar só um valor, faça o merge na `main` com um commit `chore` (não gera versão) e rode o job `deploy` do Jenkins com o serviço e a versão em branco. Todo deploy, automático ou manual, usa as variáveis da `main` daquele momento.

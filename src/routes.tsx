@@ -11,6 +11,11 @@ import {
   switchAction,
 } from './pages/flags/flags.route';
 import { FlagsPage } from './pages/flags/FlagsPage';
+import {
+  receivedInviteAction,
+  receivedInviteLoader,
+} from './pages/invite/invite.route';
+import { InvitePage } from './pages/invite/InvitePage';
 import { guestLoader, loginAction } from './pages/login/login.route';
 import { LoginPage } from './pages/login/LoginPage';
 import { logoutAction } from './pages/logout.route';
@@ -27,7 +32,10 @@ import {
 import { MembersPage } from './pages/members/MembersPage';
 import { membersPath } from './pages/members/paths';
 import { RemoveMemberDrawer } from './pages/members/RemoveMemberDrawer';
-import { registerAction } from './pages/register/register.route';
+import {
+  registerAction,
+  registerLoader,
+} from './pages/register/register.route';
 import { RegisterPage } from './pages/register/RegisterPage';
 import { SettingsLayout } from './pages/settings/SettingsLayout';
 import {
@@ -61,11 +69,17 @@ export const routes: RouteObject[] = [
       },
       {
         path: '/register',
-        loader: guestLoader,
+        loader: registerLoader,
         action: registerAction,
         element: <RegisterPage />,
       },
       { path: '/logout', loader: toHome, action: logoutAction, element: null },
+      {
+        path: '/invites',
+        loader: receivedInviteLoader,
+        action: receivedInviteAction,
+        element: <InvitePage />,
+      },
       {
         path: '/workspaces',
         loader: choiceLoader,

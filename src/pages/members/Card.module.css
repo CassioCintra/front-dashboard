@@ -92,6 +92,12 @@
   color: var(--text-danger);
 }
 
+.failed {
+  color: var(--text-danger);
+  font-size: 12px;
+  line-height: 16px;
+}
+
 .role select {
   height: 28px;
   padding: 0 6px;

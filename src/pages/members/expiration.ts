@@ -15,10 +15,13 @@ export function describeExpiration(
   now = Date.now(),
 ): string {
   const left = Date.parse(expiresAt) - now;
+  return `${left > 0 ? 'expira' : 'expirou'} ${timeLeft(expiresAt, now)}`;
+}
+
+export function timeLeft(expiresAt: string, now = Date.now()): string {
+  const left = Date.parse(expiresAt) - now;
   const [unit, size] =
     UNITS.find(([, duration]) => Math.abs(left) >= duration) ?? UNITS[2];
   const amount = Math.max(1, Math.floor(Math.abs(left) / size));
-  return left > 0
-    ? `expira ${relative.format(amount, unit)}`
-    : `expirou ${relative.format(-amount, unit)}`;
+  return relative.format(left > 0 ? amount : -amount, unit);
 }

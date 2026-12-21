@@ -60,7 +60,7 @@ export async function createAction({
   }
 }
 
-async function enter(workspaceId: string): Promise<Response> {
+export async function enter(workspaceId: string): Promise<Response> {
   try {
     await registerAccess(workspaceId);
   } catch (error) {

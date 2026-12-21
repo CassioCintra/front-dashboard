@@ -1,11 +1,19 @@
 import { http, HttpResponse } from 'msw';
 import type { Flag, NewFlag } from '../../src/api/flags';
-import type { Invite } from '../../src/api/invites';
+import type { Invite, ReceivedInvite } from '../../src/api/invites';
 import type { Member } from '../../src/api/members';
-import type { Registration } from '../../src/api/session';
+import type { Registration, User } from '../../src/api/session';
 import type { Role, Workspace } from '../../src/api/workspaces';
 
 export const CREDENTIALS = { username: 'ana', password: 'password-123' };
+export const INVITE_TOKEN = '6f1b7c1e-52a5-4b8e-9d0b-0f5a3f0f1a03';
+const ANA: User = { id: 'ana', name: 'Ana Lima', email: 'ana@example.com' };
+
+interface Received {
+  token: string;
+  invite: ReceivedInvite;
+  workspace: Workspace;
+}
 const CSRF_TOKEN = 'csrf-token';
 const FLAG_PATH = '*/api/workspaces/:id/flags/:name';
 const MEMBER_PATH = '*/api/workspaces/:id/members/:userId';
@@ -15,6 +23,8 @@ const INVITE_VALIDITY = 72 * 60 * 60 * 1000;
 const state = {
   signedIn: false,
   account: CREDENTIALS,
+  user: ANA,
+  received: null as Received | null,
   workspaces: [] as Workspace[],
   flags: [] as Flag[],
   members: [] as Member[],
@@ -44,7 +54,7 @@ export const handlers = [
   http.get('*/api/session', () =>
     state.signedIn
       ? HttpResponse.json({
-          user: { id: 'ana', name: 'Ana Lima', email: 'ana@example.com' },
+          user: state.user,
           csrfToken: CSRF_TOKEN,
         })
       : empty(401),
@@ -57,8 +67,10 @@ export const handlers = [
     return empty(state.signedIn ? 200 : 401);
   }),
   http.post('*/auth/register', async ({ request }) => {
-    const { username, password } = (await request.json()) as Registration;
+    const { username, password, fullName, email } =
+      (await request.json()) as Registration;
     state.account = { username, password };
+    state.user = { id: username, name: fullName, email };
     return empty(201);
   }),
   http.post('*/auth/logout', ({ request }) => {
@@ -66,6 +78,28 @@ export const handlers = [
     if (refusal) return refusal;
     state.signedIn = false;
     return empty(204);
+  }),
+  http.post('*/api/invites/info', async ({ request }) => {
+    const { token } = (await request.json()) as { token: string };
+    const received = state.received;
+    return received?.token === token
+      ? HttpResponse.json(received.invite)
+      : empty(404);
+  }),
+  http.post('*/api/invites/accept', async ({ request }) => {
+    const refusal = refused(request);
+    if (refusal) return refusal;
+    const { token } = (await request.json()) as { token: string };
+    const received = state.received;
+    if (received?.token !== token) return empty(404);
+    if (received.invite.status === 'EXPIRED') return empty(410);
+    if (received.invite.email !== state.user.email) return empty(403);
+    state.workspaces.push({
+      ...received.workspace,
+      role: received.invite.role,
+    });
+    state.received = null;
+    return HttpResponse.json({ workspaceId: received.workspace.id });
   }),
   http.get('*/api/workspaces', () =>
     state.signedIn ? HttpResponse.json(state.workspaces) : empty(401),
@@ -179,7 +213,11 @@ export const handlers = [
     if (state.invites.some((invite) => invite.email === email)) {
       return empty(409);
     }
-    const invite = inviteTo(email, { role, invitedBy: 'Ana Lima' });
+    const invite = inviteTo(email, {
+      role,
+      invitedBy: 'Ana Lima',
+      emailStatus: 'SENDING',
+    });
     state.invites.push(invite);
     return HttpResponse.json(invite, { status: 201 });
   }),
@@ -190,6 +228,8 @@ export const handlers = [
     if (!invite) return empty(404);
     invite.expiresAt = inviteValidUntil();
     invite.status = 'PENDING';
+    invite.emailStatus = 'SENDING';
+    invite.emailFailure = null;
     return HttpResponse.json(invite);
   }),
   http.delete(`${INVITES_PATH}/:inviteId`, ({ request, params }) => {
@@ -241,6 +281,8 @@ export function inviteTo(email: string, changes: Partial<Invite> = {}): Invite {
     expiresAt: inviteValidUntil(),
     createdAt: new Date().toISOString(),
     invitedBy: null,
+    emailStatus: 'SENT',
+    emailFailure: null,
     ...changes,
   };
 }
@@ -271,12 +313,34 @@ export const fakeBff = {
   addFlag: (name: string, changes?: Partial<Flag>) => {
     state.flags.push(flagNamed(name, changes));
   },
+  receiveInvite: (changes: Partial<ReceivedInvite> = {}) => {
+    state.received = {
+      token: INVITE_TOKEN,
+      workspace: workspaceNamed('acme-prod'),
+      invite: {
+        email: 'ana@example.com',
+        workspaceName: 'acme-prod',
+        role: 'EDITOR',
+        expiresAt: inviteValidUntil(),
+        status: 'PENDING',
+        invitedBy: 'Bruno Costa',
+        ...changes,
+      },
+    };
+  },
+  deliverEmails: (changes: Pick<Invite, 'emailStatus' | 'emailFailure'>) => {
+    for (const invite of state.invites) {
+      if (invite.emailStatus === 'SENDING') Object.assign(invite, changes);
+    }
+  },
   expireSession: () => {
     state.signedIn = false;
   },
   reset: () => {
     state.signedIn = false;
     state.account = CREDENTIALS;
+    state.user = ANA;
+    state.received = null;
     state.workspaces = [];
     state.flags = [];
     state.members = [];
