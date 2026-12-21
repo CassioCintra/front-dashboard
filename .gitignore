@@ -10,3 +10,5 @@ reports/
 .vscode/
 
 .ai/
+test-results/
+playwright-report/

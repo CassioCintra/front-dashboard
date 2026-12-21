@@ -34,6 +34,12 @@ O dashboard abre em `http://localhost:5173`. O `.env` tem duas variáveis:
 
 `npm run verify` confere formatação, lint, tipos, testes e build.
 
+## Testes no navegador
+
+`npm run e2e` abre o dashboard no Chromium com um BFF falso, sem cluster. Na primeira vez, baixe o navegador com `npx playwright install chromium`.
+
+O BFF falso (`e2e/support/fake-bff-server.ts`) roda na porta 4010 com as mesmas respostas dos testes do Vitest (`test/support/fake-bff.ts`), e o Vite, na porta 5174, repassa `/api` e `/auth` para ele, como faz com o BFF de verdade. Ele recusa escrita sem a `Origin` do dashboard. Os testes rodam um de cada vez, porque o BFF falso guarda um único estado, apagado antes de cada teste. Falhas deixam o rastro em `test-results/` (`npx playwright show-trace`).
+
 ## Estrutura
 
 ```
