@@ -84,7 +84,13 @@ test('should log in, change a flag and manage an invite in prod', async ({
     const development = page.getByRole('switch', {
       name: `${flag} em development`,
     });
+    const saved = page.waitForResponse(
+      (response) =>
+        response.request().method() === 'PUT' &&
+        response.url().endsWith(`/flags/${flag}/environments/dev`),
+    );
     await development.click();
+    expect((await saved).ok()).toBe(true);
     await expect(development).toBeChecked();
     await page.reload();
     await expect(development).toBeChecked();
