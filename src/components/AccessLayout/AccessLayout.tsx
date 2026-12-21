@@ -5,6 +5,7 @@ interface Props {
   title: string;
   description: string;
   footer?: ReactNode;
+  badge?: ReactNode;
   wide?: boolean;
   children?: ReactNode;
 }
@@ -13,6 +14,7 @@ export function AccessLayout({
   title,
   description,
   footer,
+  badge,
   wide,
   children,
 }: Props) {
@@ -23,6 +25,7 @@ export function AccessLayout({
         Switchboard
       </div>
       <section className={wide ? `${styles.card} ${styles.wide}` : styles.card}>
+        {badge}
         <header className={styles.heading}>
           <h1>{title}</h1>
           <p>{description}</p>

@@ -49,6 +49,8 @@ async function control(
 ) {
   if (path === '/__fake/reset') fakeBff.reset();
   else if (path === '/__fake/session/expire') fakeBff.expireSession();
+  else if (path === '/__fake/invite')
+    fakeBff.receiveInvite(await request.json());
   else if (path === '/__fake/state' && request.method === 'POST') {
     fakeBff.seed(await request.json());
   }

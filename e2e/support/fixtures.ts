@@ -5,7 +5,7 @@ import {
   type Page,
 } from '@playwright/test';
 import type { Flag } from '../../src/api/flags';
-import type { Invite } from '../../src/api/invites';
+import type { Invite, ReceivedInvite } from '../../src/api/invites';
 import type { Member } from '../../src/api/members';
 import type { Workspace } from '../../src/api/workspaces';
 import { FAKE_BFF_URL } from './ports';
@@ -31,6 +31,10 @@ class FakeBff {
 
   async reset(): Promise<void> {
     await this.call('reset');
+  }
+
+  async receiveInvite(changes: Partial<ReceivedInvite> = {}): Promise<void> {
+    await this.call('invite', 'POST', changes);
   }
 
   async expireSession(): Promise<void> {

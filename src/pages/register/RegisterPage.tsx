@@ -1,13 +1,19 @@
-import { Link } from 'react-router';
+import { Link, useLoaderData } from 'react-router';
 import { AccessLayout } from '../../components/AccessLayout';
 import { TextField } from '../../components/TextField';
 import { AccessForm } from '../../forms/AccessForm';
+import type { RegisterForm } from './register.route';
 
 export function RegisterPage() {
+  const { invitedEmail } = useLoaderData<RegisterForm>();
   return (
     <AccessLayout
       title="Criar conta"
-      description="Depois é só criar um workspace ou aceitar um convite."
+      description={
+        invitedEmail
+          ? 'Crie a conta com o e-mail do convite. Depois disso, o convite é aceito.'
+          : 'Depois é só criar um workspace ou aceitar um convite.'
+      }
       footer={
         <>
           <span>Já tem conta?</span>
@@ -30,6 +36,11 @@ export function RegisterPage() {
           autoComplete="email"
           maxLength={100}
           required
+          {...(invitedEmail && {
+            defaultValue: invitedEmail,
+            readOnly: true,
+            hint: 'O e-mail do convite.',
+          })}
         />
         <TextField
           label="Nome de usuário"
