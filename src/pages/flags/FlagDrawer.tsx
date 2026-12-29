@@ -9,10 +9,11 @@ import { flagPath, workspacePath } from './paths';
 interface Props {
   title: (flagName: string) => string;
   step?: boolean;
+  centered?: boolean;
   children: (flag: Flag, workspace: Workspace) => ReactNode;
 }
 
-export function FlagDrawer({ title, step, children }: Props) {
+export function FlagDrawer({ title, step, centered, children }: Props) {
   const { workspace, flags } = useOpenWorkspace();
   const flagName = useParams().flagName!;
   const navigate = useNavigate();
@@ -22,7 +23,11 @@ export function FlagDrawer({ title, step, children }: Props) {
       ? flagPath(workspace.id, flagName)
       : workspacePath(workspace.id);
   return (
-    <Drawer title={title(flagName)} onClose={() => void navigate(back)}>
+    <Drawer
+      title={title(flagName)}
+      centered={centered}
+      onClose={() => void navigate(back)}
+    >
       {flag ? children(flag, workspace) : <p>Essa flag não existe mais.</p>}
     </Drawer>
   );

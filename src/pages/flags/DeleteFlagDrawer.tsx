@@ -2,11 +2,12 @@ import { ENVIRONMENTS } from '../workspace/environments';
 import { isOn } from '../../api/flags';
 import { AccessForm } from '../../forms/AccessForm';
 import { FlagDrawer } from './FlagDrawer';
+import { flagPath } from './paths';
 
 export function DeleteFlagDrawer() {
   return (
-    <FlagDrawer step title={(flagName) => `Apagar ${flagName}?`}>
-      {(flag) => {
+    <FlagDrawer step centered title={(flagName) => `Apagar ${flagName}?`}>
+      {(flag, workspace) => {
         const on = ENVIRONMENTS.filter(({ id }) => isOn(flag, id));
         return (
           <>
@@ -18,7 +19,12 @@ export function DeleteFlagDrawer() {
                 </strong>
               </p>
             )}
-            <AccessForm danger submit="Apagar flag" submitting="Apagando…" />
+            <AccessForm
+              cancelTo={flagPath(workspace.id, flag.flagName)}
+              danger
+              submit="Apagar flag"
+              submitting="Apagando…"
+            />
           </>
         );
       }}

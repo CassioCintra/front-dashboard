@@ -30,20 +30,26 @@ import { InvitePage } from './pages/invite/InvitePage';
 import { guestLoader, loginAction } from './pages/login/login.route';
 import { LoginPage } from './pages/login/LoginPage';
 import { logoutAction } from './pages/logout.route';
-import { InviteDrawer } from './pages/members/InviteDrawer';
+import { InviteDrawer } from './pages/invites/InviteDrawer';
 import {
   inviteAction,
+  invitesLoader,
+  resendAction,
+  revokeAction,
+} from './pages/invites/invites.route';
+import { InvitesPage } from './pages/invites/InvitesPage';
+import {
   MEMBERS_ROUTE,
   membersLoader,
   removeMemberAction,
-  resendAction,
-  revokeAction,
   roleAction,
 } from './pages/members/members.route';
 import { MembersPage } from './pages/members/MembersPage';
 import { membersPath } from './pages/members/paths';
 import { RemoveMemberDrawer } from './pages/members/RemoveMemberDrawer';
 import { PageTitle } from './pages/PageTitle';
+import { permissionsLoader } from './pages/permissions/permissions.route';
+import { PermissionsPage } from './pages/permissions/PermissionsPage';
 import {
   registerAction,
   registerLoader,
@@ -166,16 +172,10 @@ export const routes: RouteObject[] = [
                 id: MEMBERS_ROUTE,
                 path: 'members',
                 loader: membersLoader,
-                handle: { title: 'Membros e permissões' },
+                handle: { title: 'Membros' },
                 element: <MembersPage />,
                 children: [
                   { index: true, element: null },
-                  {
-                    path: 'invite',
-                    action: inviteAction,
-                    handle: { title: 'Convidar para o workspace' },
-                    element: <InviteDrawer />,
-                  },
                   {
                     path: ':userId/remove',
                     action: removeMemberAction,
@@ -183,6 +183,27 @@ export const routes: RouteObject[] = [
                     element: <RemoveMemberDrawer />,
                   },
                 ],
+              },
+              {
+                path: 'invites',
+                loader: invitesLoader,
+                handle: { title: 'Convites' },
+                element: <InvitesPage />,
+                children: [
+                  { index: true, element: null },
+                  {
+                    path: 'new',
+                    action: inviteAction,
+                    handle: { title: 'Convidar para o workspace' },
+                    element: <InviteDrawer />,
+                  },
+                ],
+              },
+              {
+                path: 'permissions',
+                loader: permissionsLoader,
+                handle: { title: 'Permissões' },
+                element: <PermissionsPage />,
               },
               {
                 id: APPLICATIONS_ROUTE,

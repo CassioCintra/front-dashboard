@@ -1,15 +1,22 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { Role } from '../src/api/workspaces';
-import { describeExpiration } from '../src/pages/members/expiration';
-import { SENDING_REFRESH_MS } from '../src/pages/members/InvitesCard';
+import { describeExpiration } from '../src/pages/invites/expiration';
+import { SENDING_REFRESH_MS } from '../src/pages/invites/InvitesPage';
 import { heading, open } from './support/app';
 import { bff, inviteTo, memberNamed, workspaceNamed } from './support/bff';
 
 const MEMBERS = '/workspaces/id-acme/settings/members';
+const INVITES = '/workspaces/id-acme/settings/invites';
+const PERMISSIONS = '/workspaces/id-acme/settings/permissions';
 const HOUR = 60 * 60 * 1000;
 
-function openMembers(role: Role = 'ADMIN', path = '') {
+const openMembers = (role?: Role, path = '') =>
+  openSettings(`${MEMBERS}${path}`, role);
+const openInvites = (path = '', role?: Role) =>
+  openSettings(`${INVITES}${path}`, role);
+
+function openSettings(path: string, role: Role = 'ADMIN') {
   bff.signIn(workspaceNamed('acme', { role }));
   bff.seed({
     members: [
@@ -30,7 +37,7 @@ function openMembers(role: Role = 'ADMIN', path = '') {
       }),
     ],
   });
-  return open(`${MEMBERS}${path}`);
+  return open(path);
 }
 
 const card = async (name: string) =>
@@ -43,7 +50,7 @@ const roleOf = (name: string) =>
 describe('Members', () => {
   it('should list the members by role with their last access', async () => {
     openMembers();
-    const members = await card('Membros & permissões');
+    const members = await card('Membros');
     expect(
       members.getByText('3 membros · 1 admin · 1 editor · 1 viewer.'),
     ).toBeVisible();
@@ -63,7 +70,7 @@ describe('Members', () => {
       await screen.findByLabelText('Filtrar membros'),
       'BIA@',
     );
-    const members = await card('Membros & permissões');
+    const members = await card('Membros');
     expect(members.getAllByRole('listitem')).toHaveLength(1);
     expect(members.getByText('Bia Souza')).toBeVisible();
   });
@@ -128,22 +135,12 @@ describe('Members', () => {
 
   it('should only show to an EDITOR or a VIEWER', async () => {
     openMembers('VIEWER');
-    await card('Membros & permissões');
+    await card('Membros');
     expect(screen.queryByRole('link', { name: 'Convidar' })).toBeNull();
     expect(screen.queryByRole('combobox')).toBeNull();
     expect(screen.queryByRole('link', { name: /Remover/ })).toBeNull();
-    expect(
-      screen.queryByRole('region', { name: 'Convites pendentes' }),
-    ).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Convites' })).toBeNull();
     expect(rowOf('Ana Lima').getByText('ADMIN')).toBeVisible();
-  });
-
-  it('should count each role', async () => {
-    openMembers();
-    const roles = await card('Papéis');
-    expect(
-      within(roles.getByText('EDITOR').closest('li')!).getByText('1 membro'),
-    ).toBeVisible();
   });
 
   it('should open from the side menu', async () => {
@@ -152,7 +149,7 @@ describe('Members', () => {
     await userEvent.click(
       await screen.findByRole('link', { name: 'Configurações' }),
     );
-    expect(await heading('Membros & permissões')).toBeVisible();
+    expect(await heading('Membros')).toBeVisible();
     expect(router.state.location.pathname).toBe(MEMBERS);
     expect(screen.getByRole('link', { name: 'Configurações' })).toHaveAttribute(
       'aria-current',
@@ -166,8 +163,8 @@ describe('Members', () => {
 
 describe('Invites', () => {
   it('should show who invited and when each link expires', async () => {
-    openMembers();
-    const invites = await card('Convites pendentes');
+    openInvites();
+    const invites = await card('Convites');
     expect(invites.getByText(/2 convites aguardando aceite/)).toBeVisible();
     expect(
       rowOf('novo@example.com').getByText('convite de Ana Lima'),
@@ -181,7 +178,7 @@ describe('Invites', () => {
   });
 
   it('should show how the e-mail of each invite went', async () => {
-    openMembers();
+    openInvites();
     await screen.findByText('novo@example.com');
     expect(rowOf('novo@example.com').getByText('E-mail enviado')).toBeVisible();
     expect(
@@ -192,7 +189,7 @@ describe('Invites', () => {
   });
 
   it('should tell when the provider did not answer', async () => {
-    openMembers();
+    openInvites();
     bff.seed({
       invites: [
         inviteTo('dani@example.com', {
@@ -211,7 +208,7 @@ describe('Invites', () => {
   it('should follow the e-mail while it is being sent', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
-      openMembers('ADMIN', '/invite');
+      openInvites('/new');
       const drawer = within(
         await screen.findByRole('dialog', {
           name: 'Convidar para o workspace',
@@ -236,7 +233,7 @@ describe('Invites', () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
       let lists = 0;
-      openMembers();
+      openInvites();
       bff.server.events.on('request:start', ({ request }) => {
         if (request.method === 'GET' && request.url.endsWith('/invites'))
           lists++;
@@ -252,7 +249,7 @@ describe('Invites', () => {
   });
 
   it('should invite by e-mail with the chosen role', async () => {
-    const router = openMembers();
+    const router = openInvites();
     await userEvent.click(
       await screen.findByRole('link', { name: 'Convidar' }),
     );
@@ -264,7 +261,7 @@ describe('Invites', () => {
     await userEvent.click(
       drawer.getByRole('button', { name: 'Enviar convite' }),
     );
-    await waitFor(() => expect(router.state.location.pathname).toBe(MEMBERS));
+    await waitFor(() => expect(router.state.location.pathname).toBe(INVITES));
     expect(await screen.findByText('dani@example.com')).toBeVisible();
     expect(bff.invites().at(-1)).toMatchObject({
       email: 'dani@example.com',
@@ -273,7 +270,7 @@ describe('Invites', () => {
   });
 
   it('should keep the form when the e-mail already has an invite', async () => {
-    openMembers('ADMIN', '/invite');
+    openInvites('/new');
     const drawer = within(
       await screen.findByRole('dialog', { name: 'Convidar para o workspace' }),
     );
@@ -288,7 +285,7 @@ describe('Invites', () => {
   });
 
   it('should resend an expired invite', async () => {
-    openMembers();
+    openInvites();
     await screen.findByText('velho@example.com');
     await userEvent.click(
       rowOf('velho@example.com').getByRole('button', { name: 'Reenviar' }),
@@ -302,7 +299,7 @@ describe('Invites', () => {
   });
 
   it('should revoke an invite', async () => {
-    openMembers();
+    openInvites();
     await userEvent.click(
       await screen.findByRole('button', {
         name: 'Revogar o convite de novo@example.com',
@@ -315,7 +312,7 @@ describe('Invites', () => {
   });
 
   it('should tell when the invite is gone', async () => {
-    openMembers();
+    openInvites();
     await screen.findByText('novo@example.com');
     bff.answer('delete', '/api/workspaces/:id/invites/:inviteId', 409);
     await userEvent.click(
@@ -327,6 +324,58 @@ describe('Invites', () => {
       'Esse convite já foi aceito ou revogado.',
     );
   });
+
+  it('should invite from the members screen and land on the invites', async () => {
+    const router = openMembers();
+    await userEvent.click(
+      await screen.findByRole('link', { name: 'Convidar' }),
+    );
+    await screen.findByRole('dialog', { name: 'Convidar para o workspace' });
+    await userEvent.click(screen.getByRole('link', { name: 'Cancelar' }));
+    await card('Convites');
+    expect(router.state.location.pathname).toBe(INVITES);
+  });
+
+  it('should tell when there is no invite', async () => {
+    openInvites();
+    bff.seed({ invites: [] });
+    const invites = await card('Convites');
+    expect(
+      invites.getByText('Nenhum convite aguardando aceite.'),
+    ).toBeVisible();
+    expect(invites.getByRole('link', { name: 'Convidar' })).toBeVisible();
+  });
+
+  it.each<Role>(['EDITOR', 'VIEWER'])(
+    'should tell an %s that only an ADMIN sees the invites',
+    async (role) => {
+      openInvites('/new', role);
+      const invites = await card('Convites');
+      expect(
+        invites.getByText(/Só quem é ADMIN pode ver os convites/),
+      ).toBeVisible();
+      expect(screen.queryByRole('link', { name: 'Convidar' })).toBeNull();
+      expect(screen.queryByRole('dialog')).toBeNull();
+    },
+  );
+});
+
+describe('Permissions', () => {
+  it.each<Role>(['ADMIN', 'VIEWER'])(
+    'should show to an %s what each role can do and who has it',
+    async (role) => {
+      openSettings(PERMISSIONS, role);
+      const permissions = await card('Permissões');
+      const editor = within(permissions.getByText('EDITOR').closest('li')!);
+      expect(editor.getByText('1 membro')).toBeVisible();
+      expect(
+        editor.getByText(
+          'Cria, edita, liga e desliga flags em todos os ambientes.',
+        ),
+      ).toBeVisible();
+      expect(document.title).toBe('Permissões · Switchboard');
+    },
+  );
 });
 
 describe('Expiration', () => {

@@ -1,38 +1,53 @@
 import { useEffect } from 'react';
-import { useFetcher, useRevalidator } from 'react-router';
+import {
+  Outlet,
+  useFetcher,
+  useLoaderData,
+  useRevalidator,
+} from 'react-router';
 import type { Invite } from '../../api/invites';
-import { Button } from '../../components/Button';
+import { Button, ButtonLink } from '../../components/Button';
 import { TrashIcon } from '../../components/icons';
 import type { Refusal } from '../../forms/refusal';
 import { RoleBadge } from '../workspaces/RoleBadge';
 import { useOpenWorkspace } from '../workspace/workspace.route';
 import { describeExpiration, hasExpired } from './expiration';
-import { invitePath } from './paths';
-import styles from './Card.module.css';
+import { invitePath, invitesPath } from './paths';
+import styles from '../settings/Card.module.css';
 
 export const SENDING_REFRESH_MS = 5000;
 
-export function InvitesCard({ invites }: { invites: Invite[] }) {
+export function InvitesPage() {
+  const { workspace } = useOpenWorkspace();
+  const invites = useLoaderData<Invite[] | null>();
   useRefreshWhileSending(invites);
   return (
-    <section className={styles.card} aria-labelledby="invites-title">
-      <header className={styles.head}>
-        <h2 id="invites-title">Convites pendentes</h2>
-        <p>
-          {describeCount(invites.length)} · cada link vale 3 dias, e reenviar
-          renova o prazo.
-        </p>
-      </header>
-      {invites.length > 0 ? (
-        <ul className={styles.list}>
-          {invites.map((invite) => (
-            <InviteRow key={invite.id} invite={invite} />
-          ))}
-        </ul>
-      ) : (
-        <p className={styles.empty}>Nenhum convite aguardando aceite.</p>
-      )}
-    </section>
+    <>
+      <section className={styles.card} aria-labelledby="invites-title">
+        <header className={styles.head}>
+          <h2 id="invites-title">Convites</h2>
+          <p>{describe(invites?.length)}</p>
+        </header>
+        {invites && (
+          <div className={styles.toolbar}>
+            <ButtonLink compact to={`${invitesPath(workspace.id)}/new`}>
+              Convidar
+            </ButtonLink>
+          </div>
+        )}
+        {invites && invites.length > 0 && (
+          <ul className={styles.list}>
+            {invites.map((invite) => (
+              <InviteRow key={invite.id} invite={invite} />
+            ))}
+          </ul>
+        )}
+        {invites?.length === 0 && (
+          <p className={styles.empty}>Nenhum convite aguardando aceite.</p>
+        )}
+      </section>
+      {invites && <Outlet />}
+    </>
   );
 }
 
@@ -115,9 +130,10 @@ function describeFailure(invite: Invite): string {
     : 'o provedor não respondeu';
 }
 
-function useRefreshWhileSending(invites: Invite[]) {
+function useRefreshWhileSending(invites: Invite[] | null) {
   const { revalidate } = useRevalidator();
-  const sending = invites.some(({ emailStatus }) => emailStatus === 'SENDING');
+  const sending =
+    invites?.some(({ emailStatus }) => emailStatus === 'SENDING') ?? false;
   useEffect(() => {
     if (!sending) return;
     const timer = setInterval(() => {
@@ -127,9 +143,13 @@ function useRefreshWhileSending(invites: Invite[]) {
   }, [sending, revalidate]);
 }
 
-function describeCount(count: number): string {
-  if (count === 0) return 'Nenhum convite aguardando aceite';
+function describe(count: number | undefined): string {
+  if (count === undefined) {
+    return 'Só quem é ADMIN pode ver os convites. Peça a um ADMIN do workspace para mudar o seu papel.';
+  }
+  const validity = 'ada link vale 3 dias, e reenviar renova o prazo.';
+  if (count === 0) return `C${validity}`;
   return count === 1
-    ? '1 convite aguardando aceite'
-    : `${count} convites aguardando aceite`;
+    ? `1 convite aguardando aceite · c${validity}`
+    : `${count} convites aguardando aceite · c${validity}`;
 }

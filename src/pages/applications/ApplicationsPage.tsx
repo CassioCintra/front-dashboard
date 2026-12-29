@@ -1,7 +1,7 @@
 import { Outlet } from 'react-router';
 import { ButtonLink } from '../../components/Button';
 import { useOpenWorkspace } from '../workspace/workspace.route';
-import cardStyles from '../members/Card.module.css';
+import cardStyles from '../settings/Card.module.css';
 import { ApplicationRow } from './ApplicationRow';
 import { useApplications } from './applications.route';
 import { applicationsPath } from './paths';

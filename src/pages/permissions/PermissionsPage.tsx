@@ -1,31 +1,14 @@
+import { useLoaderData } from 'react-router';
 import type { Member } from '../../api/members';
-import type { Role } from '../../api/workspaces';
-import styles from './Card.module.css';
+import { ROLES } from '../members/roles';
+import styles from '../settings/Card.module.css';
 
-export const ROLES: { role: Role; plural: string; description: string }[] = [
-  {
-    role: 'ADMIN',
-    plural: 'admins',
-    description:
-      'Gerencia membros, convites e aplicações, e altera as flags em todos os ambientes.',
-  },
-  {
-    role: 'EDITOR',
-    plural: 'editors',
-    description: 'Cria, edita, liga e desliga flags em todos os ambientes.',
-  },
-  {
-    role: 'VIEWER',
-    plural: 'viewers',
-    description: 'Só consulta as flags e os membros.',
-  },
-];
-
-export function RolesCard({ members }: { members: Member[] }) {
+export function PermissionsPage() {
+  const members = useLoaderData<Member[]>();
   return (
-    <section className={styles.card} aria-labelledby="roles-title">
+    <section className={styles.card} aria-labelledby="permissions-title">
       <header className={styles.head}>
-        <h2 id="roles-title">Papéis</h2>
+        <h2 id="permissions-title">Permissões</h2>
         <p>O que cada papel pode fazer neste workspace.</p>
       </header>
       <ul className={styles.list}>

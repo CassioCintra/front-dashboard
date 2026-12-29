@@ -7,9 +7,9 @@ import { describeLastAccess } from '../workspaces/last-access';
 import { RoleBadge } from '../workspaces/RoleBadge';
 import { WorkspaceAvatar } from '../workspaces/WorkspaceAvatar';
 import { useOpenWorkspace } from '../workspace/workspace.route';
-import { ROLES } from './RolesCard';
+import { ROLES } from './roles';
 import { memberPath } from './paths';
-import styles from './Card.module.css';
+import styles from '../settings/Card.module.css';
 
 interface Props {
   member: Member;

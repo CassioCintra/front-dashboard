@@ -8,7 +8,7 @@ import { AccessLayout } from '../../components/AccessLayout';
 import { Button, ButtonLink } from '../../components/Button';
 import { CloseIcon } from '../../components/icons';
 import { initialsOf } from '../../text/initials';
-import { timeLeft } from '../members/expiration';
+import { timeLeft } from '../invites/expiration';
 import { type InviteView, sameEmail } from './invite.route';
 import styles from './InvitePage.module.css';
 

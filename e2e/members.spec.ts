@@ -24,7 +24,7 @@ test('should invite, change roles and remove members', async ({
   await logIn(page);
   await page.getByRole('link', { name: 'Configurações' }).click();
   await expect(
-    page.getByRole('heading', { name: 'Membros & permissões' }),
+    page.getByRole('heading', { name: 'Membros', exact: true }),
   ).toBeVisible();
 
   await page.getByRole('link', { name: 'Convidar' }).click();
@@ -35,7 +35,7 @@ test('should invite, change roles and remove members', async ({
   await drawer.getByLabel('Papel').selectOption('VIEWER');
   await drawer.getByRole('button', { name: 'Enviar convite' }).click();
   await expect(drawer).toBeHidden();
-  const invites = page.getByRole('region', { name: 'Convites pendentes' });
+  const invites = page.getByRole('region', { name: 'Convites' });
   await expect(invites.getByText('dani@example.com')).toBeVisible();
   await expect(invites.getByText('Enviando o e-mail…')).toBeVisible();
   const { invites: sending } = await bff.state();
@@ -51,6 +51,12 @@ test('should invite, change roles and remove members', async ({
     .click();
   await expect(invites.getByText('velho@example.com')).toBeHidden();
 
+  await page.getByRole('link', { name: 'Permissões' }).click();
+  await expect(
+    page.getByRole('listitem').filter({ hasText: 'EDITOR' }),
+  ).toContainText('1 membro');
+
+  await page.getByRole('link', { name: 'Membros' }).click();
   await page.getByLabel('Papel de Caio Reis').selectOption('ADMIN');
   await page.reload();
   await expect(page.getByLabel('Papel de Caio Reis')).toHaveValue('ADMIN');
@@ -60,6 +66,9 @@ test('should invite, change roles and remove members', async ({
     page.getByRole('dialog', { name: 'Remover Caio Reis?' }),
   ).toBeVisible();
   await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await page.getByRole('link', { name: 'Remover Caio Reis' }).click();
+  await page.getByRole('link', { name: 'Cancelar' }).click();
   await expect(page.getByRole('dialog')).toBeHidden();
   await page.getByRole('link', { name: 'Remover Caio Reis' }).click();
   await page.getByRole('button', { name: 'Remover membro' }).click();

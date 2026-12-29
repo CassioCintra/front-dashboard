@@ -7,3 +7,15 @@
 .refusal {
   color: var(--text-danger);
 }
+
+.pair {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.pair > * {
+  flex: 1 1 120px;
+  max-width: 200px;
+}
