@@ -4,6 +4,7 @@ import { empty, fakeBff, handlers } from './fake-bff';
 
 export {
   applicationNamed,
+  auditEvent,
   CREDENTIALS,
   INVITE_TOKEN,
   inviteTo,

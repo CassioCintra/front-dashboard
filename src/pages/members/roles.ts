@@ -15,6 +15,6 @@ export const ROLES: { role: Role; plural: string; description: string }[] = [
   {
     role: 'VIEWER',
     plural: 'viewers',
-    description: 'Só consulta as flags e os membros.',
+    description: 'Só consulta as flags, os membros e a auditoria.',
   },
 ];

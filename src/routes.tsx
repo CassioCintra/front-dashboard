@@ -10,6 +10,8 @@ import { ApplicationsPage } from './pages/applications/ApplicationsPage';
 import { CreateApplicationDrawer } from './pages/applications/CreateApplicationDrawer';
 import { RenewSecretDrawer } from './pages/applications/RenewSecretDrawer';
 import { RevokeApplicationDrawer } from './pages/applications/RevokeApplicationDrawer';
+import { auditLoader } from './pages/audit/audit.route';
+import { AuditPage } from './pages/audit/AuditPage';
 import { ErrorPage } from './pages/error/ErrorPage';
 import { CreateFlagDrawer } from './pages/flags/CreateFlagDrawer';
 import { DeleteFlagDrawer } from './pages/flags/DeleteFlagDrawer';
@@ -157,6 +159,12 @@ export const routes: RouteObject[] = [
             loader: toHome,
             action: switchAction,
             element: null,
+          },
+          {
+            path: 'audit',
+            loader: auditLoader,
+            handle: { title: 'Auditoria' },
+            element: <AuditPage />,
           },
           {
             path: 'settings',

@@ -1,0 +1,159 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 1400px;
+}
+
+.page > a {
+  align-self: center;
+}
+
+.title {
+  font-size: 22px;
+  line-height: 29px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+}
+
+.subtitle {
+  display: block;
+  margin-top: 4px;
+  color: var(--text-muted);
+}
+
+.list {
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  background: var(--bg-elev);
+  overflow: hidden;
+}
+
+.list ul {
+  padding: 0;
+  list-style: none;
+}
+
+.list[aria-busy='true'] {
+  opacity: 0.7;
+}
+
+.day {
+  padding: 14px 18px 6px;
+  border-bottom: 1px solid var(--border-default);
+  background: var(--bg-elev-2);
+  color: var(--text-muted);
+  font: 400 11px/14px var(--font-mono);
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border-default);
+}
+
+.list section:last-child .row:last-child {
+  border-bottom: 0;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 200px;
+  overflow-wrap: anywhere;
+}
+
+.action {
+  width: 90px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  border-radius: 4px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  color: var(--text-muted);
+  font: 500 11px/14px var(--font-mono);
+  text-transform: uppercase;
+}
+
+.added {
+  color: var(--env-dev-text);
+}
+
+.on {
+  color: var(--text-success);
+}
+
+.changed {
+  color: var(--accent-text);
+}
+
+.removed {
+  color: var(--text-danger);
+}
+
+.target {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 200px;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 16px;
+  overflow-wrap: anywhere;
+}
+
+.target strong {
+  color: var(--text-default);
+  font: 400 12px/16px var(--font-mono);
+}
+
+.when {
+  display: flex;
+  gap: 8px;
+  color: var(--text-muted);
+  font: 400 11px/14px var(--font-mono);
+}
+
+.nothing {
+  padding: 40px 16px;
+  border: 1px dashed var(--border-default);
+  border-radius: 8px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.nothing h2 {
+  margin-bottom: 4px;
+  color: var(--text-default);
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+}
+
+.nothing button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.end {
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.choices select {
+  width: 140px;
+}
