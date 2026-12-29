@@ -6,3 +6,4 @@ export { SettingsIcon } from './SettingsIcon';
 export { TrashIcon } from './TrashIcon';
 export { CopyIcon } from './CopyIcon';
 export { CheckIcon } from './CheckIcon';
+export { AuditIcon } from './AuditIcon';

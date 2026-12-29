@@ -1,8 +1,14 @@
 import { Link, Outlet, useMatch } from 'react-router';
 import { isOn } from '../../api/flags';
-import { ChevronIcon, FlagIcon, SettingsIcon } from '../../components/icons';
+import {
+  AuditIcon,
+  ChevronIcon,
+  FlagIcon,
+  SettingsIcon,
+} from '../../components/icons';
 import { LogoutForm } from '../../components/LogoutForm';
 import { initialsOf } from '../../text/initials';
+import { auditPath } from '../audit/paths';
 import { membersPath } from '../members/paths';
 import { ENVIRONMENTS } from './environments';
 import { useOpenWorkspace } from './workspace.route';
@@ -11,6 +17,8 @@ import styles from './WorkspaceLayout.module.css';
 export function WorkspaceLayout() {
   const { user, workspace, flags } = useOpenWorkspace();
   const inSettings = useMatch('/workspaces/:workspaceId/settings/*');
+  const inAudit = useMatch('/workspaces/:workspaceId/audit');
+  const inFlags = !inSettings && !inAudit;
   return (
     <div className={styles.page}>
       <aside className={styles.sidebar}>
@@ -38,12 +46,20 @@ export function WorkspaceLayout() {
           <h2>Workspace</h2>
           <Link
             to={`/workspaces/${workspace.id}`}
-            className={inSettings ? styles.item : `${styles.item} active`}
-            aria-current={inSettings ? undefined : 'page'}
+            className={inFlags ? `${styles.item} active` : styles.item}
+            aria-current={inFlags ? 'page' : undefined}
           >
             <FlagIcon />
             <span>Feature Flags</span>
             <span className={styles.count}>{flags.length}</span>
+          </Link>
+          <Link
+            to={auditPath(workspace.id)}
+            className={inAudit ? `${styles.item} active` : styles.item}
+            aria-current={inAudit ? 'page' : undefined}
+          >
+            <AuditIcon />
+            <span>Auditoria</span>
           </Link>
           <Link
             to={membersPath(workspace.id)}

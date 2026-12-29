@@ -5,6 +5,7 @@ import {
   type Page,
 } from '@playwright/test';
 import type { Application } from '../../src/api/applications';
+import type { AuditEvent } from '../../src/api/audit';
 import type { Flag } from '../../src/api/flags';
 import type { Invite, ReceivedInvite } from '../../src/api/invites';
 import type { Member } from '../../src/api/members';
@@ -18,6 +19,7 @@ interface FakeState {
   members: Member[];
   invites: Invite[];
   applications: Application[];
+  auditEvents: AuditEvent[];
 }
 
 class FakeBff {

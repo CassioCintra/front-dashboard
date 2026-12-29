@@ -3,6 +3,7 @@ import type {
   Application,
   ApplicationCredentials,
 } from '../../src/api/applications';
+import type { AuditEvent } from '../../src/api/audit';
 import type { Flag, NewFlag } from '../../src/api/flags';
 import type { Invite, ReceivedInvite } from '../../src/api/invites';
 import type { Member } from '../../src/api/members';
@@ -35,6 +36,7 @@ const state = {
   members: [] as Member[],
   invites: [] as Invite[],
   applications: [] as Application[],
+  auditEvents: [] as AuditEvent[],
 };
 
 export const empty = (status: number, headers?: Record<string, string>) =>
@@ -246,6 +248,12 @@ export const handlers = [
     state.invites = kept;
     return empty(found ? 204 : 404);
   }),
+  http.get('*/api/workspaces/:id/audit-events', ({ request, params }) => {
+    if (!state.signedIn) return empty(401);
+    return HttpResponse.json(
+      auditPageOf(new URL(request.url).searchParams, roleIn(params.id)),
+    );
+  }),
   http.get(APPLICATIONS_PATH, ({ params }) =>
     !state.signedIn
       ? empty(401)
@@ -296,6 +304,45 @@ function credentialsOf(
   clientSecret: string,
 ): ApplicationCredentials {
   return { id, name, clientId, clientSecret };
+}
+
+function auditPageOf(search: URLSearchParams, role?: Role) {
+  const wanted = (name: string, value: string | null) =>
+    !search.has(name) || search.get(name) === value;
+  const found = state.auditEvents
+    .filter(
+      (event) =>
+        (role === 'ADMIN' || event.source !== 'USER_INVITED') &&
+        wanted('source', event.source) &&
+        wanted('action', event.action) &&
+        wanted('actorId', event.actorId) &&
+        wanted('resourceId', event.resourceId) &&
+        event.occurredAt >= (search.get('from') ?? ''),
+    )
+    .sort((one, other) => other.occurredAt.localeCompare(one.occurredAt));
+  const size = Number(search.get('size'));
+  const start = Number(search.get('page')) * size;
+  return {
+    content: found.slice(start, start + size),
+    page: {
+      totalElements: found.length,
+      totalPages: Math.ceil(found.length / size),
+    },
+  };
+}
+
+export function auditEvent(changes: Partial<AuditEvent> = {}): AuditEvent {
+  return {
+    id: crypto.randomUUID(),
+    source: 'FLAG_EVENT',
+    action: 'ENABLED',
+    actorId: 'ana',
+    actorName: 'Ana Lima',
+    resourceId: 'checkout_v2',
+    payload: { serviceName: 'checkout', environment: 'prod' },
+    occurredAt: new Date().toISOString(),
+    ...changes,
+  };
 }
 
 export function applicationNamed(
@@ -416,5 +463,6 @@ export const fakeBff = {
     state.members = [];
     state.invites = [];
     state.applications = [];
+    state.auditEvents = [];
   },
 };
