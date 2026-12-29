@@ -1,0 +1,22 @@
+.created {
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.copy {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+  background: var(--bg-elev);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.copy:hover {
+  color: var(--text-default);
+}

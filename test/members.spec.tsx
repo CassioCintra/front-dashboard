@@ -104,8 +104,10 @@ describe('Members', () => {
     await userEvent.click(
       drawer.getByRole('button', { name: 'Remover membro' }),
     );
-    await waitFor(() => expect(router.state.location.pathname).toBe(MEMBERS));
-    expect(screen.queryByText('Caio Reis')).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByText('Caio Reis')).not.toBeInTheDocument(),
+    );
+    expect(router.state.location.pathname).toBe(MEMBERS);
     expect(bff.members()).toHaveLength(2);
   });
 

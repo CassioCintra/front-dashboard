@@ -1,6 +1,6 @@
 import { ButtonLink } from '../../components/Button';
 import { ENVIRONMENTS } from '../workspace/environments';
-import { CopyButton } from './CopyButton';
+import { CopyButton } from '../../components/CopyButton';
 import { EnvironmentSwitch } from './EnvironmentSwitch';
 import { FlagDrawer } from './FlagDrawer';
 import { flagPath } from './paths';
@@ -15,7 +15,7 @@ export function FlagDetailsDrawer() {
         return (
           <>
             <div className={styles.actions}>
-              <CopyButton text={flag.flagName} />
+              <CopyButton text={flag.flagName} label="Copiar nome" />
               {!readOnly && (
                 <>
                   <ButtonLink compact variant="secondary" to={`${path}/edit`}>

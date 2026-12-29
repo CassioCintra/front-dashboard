@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet, useMatch } from 'react-router';
+import { Link, Outlet, useMatch } from 'react-router';
 import { isOn } from '../../api/flags';
 import { ChevronIcon, FlagIcon, SettingsIcon } from '../../components/icons';
 import { LogoutForm } from '../../components/LogoutForm';
@@ -45,10 +45,14 @@ export function WorkspaceLayout() {
             <span>Feature Flags</span>
             <span className={styles.count}>{flags.length}</span>
           </Link>
-          <NavLink to={membersPath(workspace.id)} className={styles.item}>
+          <Link
+            to={membersPath(workspace.id)}
+            className={inSettings ? `${styles.item} active` : styles.item}
+            aria-current={inSettings ? 'page' : undefined}
+          >
             <SettingsIcon />
             <span>Configurações</span>
-          </NavLink>
+          </Link>
         </nav>
         <section className={`${styles.section} ${styles.environments}`}>
           <h2>Ambientes</h2>

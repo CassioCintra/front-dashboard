@@ -1,4 +1,15 @@
 import { redirect, type RouteObject } from 'react-router';
+import {
+  APPLICATIONS_ROUTE,
+  applicationsLoader,
+  createApplicationAction,
+  renewSecretAction,
+  revokeApplicationAction,
+} from './pages/applications/applications.route';
+import { ApplicationsPage } from './pages/applications/ApplicationsPage';
+import { CreateApplicationDrawer } from './pages/applications/CreateApplicationDrawer';
+import { RenewSecretDrawer } from './pages/applications/RenewSecretDrawer';
+import { RevokeApplicationDrawer } from './pages/applications/RevokeApplicationDrawer';
 import { ErrorPage } from './pages/error/ErrorPage';
 import { CreateFlagDrawer } from './pages/flags/CreateFlagDrawer';
 import { DeleteFlagDrawer } from './pages/flags/DeleteFlagDrawer';
@@ -155,6 +166,30 @@ export const routes: RouteObject[] = [
                     path: ':userId/remove',
                     action: removeMemberAction,
                     element: <RemoveMemberDrawer />,
+                  },
+                ],
+              },
+              {
+                id: APPLICATIONS_ROUTE,
+                path: 'applications',
+                loader: applicationsLoader,
+                element: <ApplicationsPage />,
+                children: [
+                  { index: true, element: null },
+                  {
+                    path: 'new',
+                    action: createApplicationAction,
+                    element: <CreateApplicationDrawer />,
+                  },
+                  {
+                    path: ':applicationId/renew',
+                    action: renewSecretAction,
+                    element: <RenewSecretDrawer />,
+                  },
+                  {
+                    path: ':applicationId/revoke',
+                    action: revokeApplicationAction,
+                    element: <RevokeApplicationDrawer />,
                   },
                 ],
               },

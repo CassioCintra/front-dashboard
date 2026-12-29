@@ -20,7 +20,7 @@ import {
 } from '../../api/members';
 import { requireSession } from '../../api/session';
 import type { Role } from '../../api/workspaces';
-import { fieldsOf, type Refusal } from '../../forms/refusal';
+import { fieldsOf, type Refusal, refusalOf } from '../../forms/refusal';
 import { membersPath } from './paths';
 
 export const MEMBERS_ROUTE = 'members';
@@ -28,8 +28,6 @@ export const MEMBERS_ROUTE = 'members';
 const ROLE_ORDER: Role[] = ['ADMIN', 'EDITOR', 'VIEWER'];
 const NOT_ADMIN = 'Só quem é ADMIN pode mudar membros e convites.';
 const LAST_ADMIN = 'O workspace precisa de pelo menos um ADMIN.';
-const TRY_AGAIN =
-  'Não foi possível concluir agora. Tente de novo em instantes.';
 
 export interface MembersData {
   members: Member[];
@@ -57,7 +55,7 @@ export async function inviteAction({
 }: ActionFunctionArgs): Promise<Response | Refusal> {
   const workspaceId = params.workspaceId!;
   const { email, role } = await fieldsOf(request);
-  return refusalOf(
+  return adminRefusalOf(
     async () => {
       await invite(workspaceId, email.trim(), role as Role);
       return redirect(membersPath(workspaceId));
@@ -74,7 +72,7 @@ export async function roleAction({
   params,
 }: ActionFunctionArgs): Promise<Refusal | null> {
   const { role } = await fieldsOf(request);
-  return refusalOf(
+  return adminRefusalOf(
     async () => {
       await changeRole(params.workspaceId!, params.userId!, role as Role);
       return null;
@@ -89,7 +87,7 @@ export async function removeMemberAction({
   const workspaceId = params.workspaceId!;
   const userId = params.userId!;
   const { user } = await requireSession();
-  return refusalOf(
+  return adminRefusalOf(
     async () => {
       await removeMember(workspaceId, userId);
       return redirect(user.id === userId ? '/' : membersPath(workspaceId));
@@ -101,7 +99,7 @@ export async function removeMemberAction({
 export async function resendAction({
   params,
 }: ActionFunctionArgs): Promise<Refusal | null> {
-  return refusalOf(async () => {
+  return adminRefusalOf(async () => {
     await resendInvite(params.workspaceId!, params.inviteId!);
     return null;
   }, INVITE_GONE);
@@ -110,7 +108,7 @@ export async function resendAction({
 export async function revokeAction({
   params,
 }: ActionFunctionArgs): Promise<Refusal | null> {
-  return refusalOf(async () => {
+  return adminRefusalOf(async () => {
     await revokeInvite(params.workspaceId!, params.inviteId!);
     return null;
   }, INVITE_GONE);
@@ -137,18 +135,9 @@ function byRoleAndName(first: Member, second: Member): number {
   );
 }
 
-async function refusalOf<Result>(
+function adminRefusalOf<Result>(
   act: () => Promise<Result>,
   reasons: Record<number, string>,
 ): Promise<Result | Refusal> {
-  try {
-    return await act();
-  } catch (error) {
-    if (error instanceof Response) throw error;
-    if (hasStatus(error, 403)) return { message: NOT_ADMIN };
-    const reason = Object.entries(reasons).find(([status]) =>
-      hasStatus(error, Number(status)),
-    );
-    return { message: reason ? reason[1] : TRY_AGAIN };
-  }
+  return refusalOf(act, { ...reasons, 403: NOT_ADMIN });
 }
