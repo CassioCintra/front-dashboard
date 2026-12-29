@@ -11,7 +11,9 @@ function openLink(path = LINK) {
 }
 
 const opened = (name: string) =>
-  screen.findByRole('link', { name: `Trocar de workspace, atual: ${name}` });
+  screen.findByRole('link', {
+    name: new RegExp(`^${name} workspace · .+, trocar de workspace$`),
+  });
 
 async function logIn() {
   await userEvent.type(

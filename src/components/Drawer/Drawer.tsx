@@ -10,11 +10,14 @@ interface Props {
 
 export function Drawer({ title, onClose, children }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const opener = useRef<Element>(null);
   const titleId = useId();
 
   useEffect(() => {
     const element = dialog.current;
+    opener.current ??= document.activeElement;
     if (element && !element.open) element.showModal();
+    return () => returnFocusTo(opener.current);
   }, []);
 
   return (
@@ -41,4 +44,13 @@ export function Drawer({ title, onClose, children }: Props) {
       </button>
     </dialog>
   );
+}
+
+// O React remove o painel sem fechá-lo, então o navegador não devolve o foco sozinho.
+function returnFocusTo(opener: Element | null) {
+  const target =
+    opener?.isConnected && opener !== document.body
+      ? opener
+      : document.querySelector('main');
+  if (target instanceof HTMLElement) target.focus();
 }

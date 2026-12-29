@@ -21,13 +21,13 @@ export function WorkspaceLayout() {
         <Link
           to="/workspaces"
           className={styles.workspace}
-          aria-label={`Trocar de workspace, atual: ${workspace.name}`}
+          aria-label={`${workspace.name} workspace · ${workspace.role.toLowerCase()}, trocar de workspace`}
         >
           <span className={styles.initials} aria-hidden="true">
             {initialsOf(workspace.name)}
           </span>
           <span className={styles.text}>
-            <span className={styles.name}>{workspace.name}</span>
+            <span className={styles.name}>{workspace.name}</span>{' '}
             <span className={styles.detail}>
               workspace · {workspace.role.toLowerCase()}
             </span>
@@ -85,7 +85,7 @@ export function WorkspaceLayout() {
           <LogoutForm />
         </div>
       </aside>
-      <main className={styles.main}>
+      <main className={styles.main} tabIndex={-1}>
         <Outlet />
       </main>
     </div>

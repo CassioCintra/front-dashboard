@@ -6,7 +6,9 @@ import { heading, open } from './support/app';
 import { bff, workspaceNamed } from './support/bff';
 
 const opened = (name: string) =>
-  screen.findByRole('link', { name: `Trocar de workspace, atual: ${name}` });
+  screen.findByRole('link', {
+    name: new RegExp(`^${name} workspace · .+, trocar de workspace$`),
+  });
 
 describe('Workspaces', () => {
   it('should open the last used workspace when there is one', async () => {

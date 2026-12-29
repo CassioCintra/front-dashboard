@@ -178,6 +178,10 @@
   padding: 24px 28px 40px;
 }
 
+.main:focus {
+  outline: none;
+}
+
 @media (max-width: 900px) {
   .page {
     flex-direction: column;

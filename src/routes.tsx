@@ -43,6 +43,7 @@ import {
 import { MembersPage } from './pages/members/MembersPage';
 import { membersPath } from './pages/members/paths';
 import { RemoveMemberDrawer } from './pages/members/RemoveMemberDrawer';
+import { PageTitle } from './pages/PageTitle';
 import {
   registerAction,
   registerLoader,
@@ -68,6 +69,7 @@ const toHome = () => redirect('/');
 
 export const routes: RouteObject[] = [
   {
+    element: <PageTitle />,
     errorElement: <ErrorPage />,
     hydrateFallbackElement: <></>,
     children: [
@@ -76,12 +78,14 @@ export const routes: RouteObject[] = [
         path: '/login',
         loader: guestLoader,
         action: loginAction,
+        handle: { title: 'Entrar' },
         element: <LoginPage />,
       },
       {
         path: '/register',
         loader: registerLoader,
         action: registerAction,
+        handle: { title: 'Criar conta' },
         element: <RegisterPage />,
       },
       { path: '/logout', loader: toHome, action: logoutAction, element: null },
@@ -89,18 +93,21 @@ export const routes: RouteObject[] = [
         path: '/invites',
         loader: receivedInviteLoader,
         action: receivedInviteAction,
+        handle: { title: 'Convite' },
         element: <InvitePage />,
       },
       {
         path: '/workspaces',
         loader: choiceLoader,
         action: enterAction,
+        handle: { title: 'Escolha um workspace' },
         element: <WorkspacesPage />,
       },
       {
         path: '/workspaces/new',
         loader: userLoader,
         action: createAction,
+        handle: { title: 'Criar workspace' },
         element: <CreateWorkspacePage />,
       },
       {
@@ -110,26 +117,31 @@ export const routes: RouteObject[] = [
         element: <WorkspaceLayout />,
         children: [
           {
+            handle: { title: 'Feature Flags' },
             element: <FlagsPage />,
             children: [
               { index: true, element: null },
               {
                 path: 'flags/new',
                 action: createFlagAction,
+                handle: { title: 'Nova flag' },
                 element: <CreateFlagDrawer />,
               },
               {
                 path: 'flags/by-name/:flagName',
+                handle: { title: 'Detalhes da flag' },
                 element: <FlagDetailsDrawer />,
               },
               {
                 path: 'flags/by-name/:flagName/edit',
                 action: editFlagAction,
+                handle: { title: 'Editar flag' },
                 element: <EditFlagDrawer />,
               },
               {
                 path: 'flags/by-name/:flagName/delete',
                 action: deleteFlagAction,
+                handle: { title: 'Apagar flag' },
                 element: <DeleteFlagDrawer />,
               },
             ],
@@ -154,17 +166,20 @@ export const routes: RouteObject[] = [
                 id: MEMBERS_ROUTE,
                 path: 'members',
                 loader: membersLoader,
+                handle: { title: 'Membros e permissões' },
                 element: <MembersPage />,
                 children: [
                   { index: true, element: null },
                   {
                     path: 'invite',
                     action: inviteAction,
+                    handle: { title: 'Convidar para o workspace' },
                     element: <InviteDrawer />,
                   },
                   {
                     path: ':userId/remove',
                     action: removeMemberAction,
+                    handle: { title: 'Remover membro' },
                     element: <RemoveMemberDrawer />,
                   },
                 ],
@@ -173,22 +188,26 @@ export const routes: RouteObject[] = [
                 id: APPLICATIONS_ROUTE,
                 path: 'applications',
                 loader: applicationsLoader,
+                handle: { title: 'Aplicações' },
                 element: <ApplicationsPage />,
                 children: [
                   { index: true, element: null },
                   {
                     path: 'new',
                     action: createApplicationAction,
+                    handle: { title: 'Nova aplicação' },
                     element: <CreateApplicationDrawer />,
                   },
                   {
                     path: ':applicationId/renew',
                     action: renewSecretAction,
+                    handle: { title: 'Renovar secret' },
                     element: <RenewSecretDrawer />,
                   },
                   {
                     path: ':applicationId/revoke',
                     action: revokeApplicationAction,
+                    handle: { title: 'Revogar aplicação' },
                     element: <RevokeApplicationDrawer />,
                   },
                 ],

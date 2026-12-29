@@ -44,7 +44,7 @@ export function EnvironmentSwitch({
         role="switch"
         aria-checked={on}
         aria-busy={busy}
-        aria-label={`${flag.flagName} em ${environment.name}`}
+        aria-label={`${flag.flagName} em ${spoken(environment)}`}
         disabled={readOnly}
         className={wide ? `${styles.switch} ${styles.wide}` : styles.switch}
         style={
@@ -70,4 +70,9 @@ export function EnvironmentSwitch({
       )}
     </>
   );
+}
+
+// O nome lido precisa conter o texto visível: "STG" não aparece em "staging".
+function spoken({ name, label }: Environment): string {
+  return name.includes(label.toLowerCase()) ? name : `${name} (${label})`;
 }

@@ -76,6 +76,25 @@ describe('Applications', () => {
     },
   );
 
+  it('should give the focus back when the drawer closes', async () => {
+    openApplications();
+    const link = await screen.findByRole('link', { name: 'Revogar web' });
+    await userEvent.click(link);
+    await userEvent.click(
+      (await drawer('Revogar web?')).getByRole('button', { name: 'Fechar' }),
+    );
+    await waitFor(() => expect(link).toHaveFocus());
+  });
+
+  it('should name each screen in the page title', async () => {
+    const router = openApplications();
+    await card();
+    expect(document.title).toBe('Aplicações · Switchboard');
+    await router.navigate(`${APPLICATIONS}/new`);
+    await drawer('Nova aplicação');
+    expect(document.title).toBe('Nova aplicação · Switchboard');
+  });
+
   it('should open from the settings menu and keep Configurações marked', async () => {
     bff.signIn(workspaceNamed('acme', { role: 'ADMIN' }));
     const router = open('/workspaces/id-acme/settings/members');
@@ -184,6 +203,7 @@ describe('Existing application', () => {
       }),
     );
     await waitFor(() => expect(screen.queryByText('web')).toBeNull());
+    expect(screen.getByRole('main')).toHaveFocus();
     expect(bff.applications().map(({ name }) => name)).toEqual(['checkout']);
   });
 
