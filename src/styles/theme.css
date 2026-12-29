@@ -4,17 +4,21 @@
   --bg-elev: light-dark(#ffffff, #111113);
   --bg-elev-2: light-dark(#f5f5f6, #161618);
   --border-default: light-dark(#e8e8ea, #1f1f23);
+  --border-control: light-dark(#85858d, #6a6a72);
   --text-default: light-dark(#0a0a0b, #ececee);
   --text-muted: light-dark(#62626a, #8a8a92);
-  --text-dim: light-dark(#9a9aa0, #5a5a62);
+  --text-dim: light-dark(#6a6a72, #82828a);
   --text-on-primary: light-dark(#fafafa, #0a0a0b);
   --text-danger: light-dark(#b42318, #ff8f85);
   --accent-text: light-dark(#5234bc, #afa9ff);
   --accent-soft: light-dark(#6b5ad42e, #7e70ec2e);
   --accent-border: light-dark(#6b5ad459, #7e70ec59);
   --env-prod: light-dark(#e5423f, #fc5855);
-  --env-staging: light-dark(#d08a12, #efa831);
+  --env-staging: light-dark(#b87a0e, #efa831);
   --env-dev: light-dark(#0088cc, #00a2f0);
+  --env-prod-text: light-dark(#b42318, #ff8f85);
+  --env-staging-text: light-dark(#8a5a00, #efa831);
+  --env-dev-text: light-dark(#00699e, #00a2f0);
   --font-sans: 'Geist Variable', system-ui, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
 }

@@ -17,11 +17,11 @@
 }
 
 .switch[aria-checked='true'] {
-  color: var(--environment);
+  color: var(--environment-text);
 }
 
 .label {
-  font: 500 9px/12px var(--font-mono);
+  font: 500 11px/14px var(--font-mono);
   letter-spacing: 0.5px;
 }
 
@@ -52,7 +52,7 @@
   width: 28px;
   height: 16px;
   padding: 2px;
-  border: 1px solid var(--border-default);
+  border: 1px solid var(--border-control);
   border-radius: 999px;
   background: var(--bg-elev-2);
   transition: background 0.15s;

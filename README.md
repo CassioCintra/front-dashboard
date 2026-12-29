@@ -16,6 +16,7 @@ Dashboard do Switchboard, em React + Vite. O navegador fala só com este endere�
 | `/workspaces/{id}/flags/new` | criação de uma flag |
 | `/workspaces/{id}/flags/by-name/{nome}` | detalhes da flag, com `/edit` para editar e `/delete` para apagar |
 | `/workspaces/{id}/settings/members` | membros, papéis e convites pendentes; `/invite` convida e `/{userId}/remove` remove (ADMIN) |
+| `/workspaces/{id}/settings/applications` | aplicações que leem as flags (ADMIN): `/new` cria e mostra o secret uma única vez, `/{applicationId}/renew` gera outro e `/{applicationId}/revoke` revoga |
 
 Sem sessão, qualquer endereço leva ao login. As cores seguem o tema claro ou escuro do sistema.
 

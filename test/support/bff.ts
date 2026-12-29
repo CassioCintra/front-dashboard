@@ -3,6 +3,7 @@ import { setupServer } from 'msw/node';
 import { empty, fakeBff, handlers } from './fake-bff';
 
 export {
+  applicationNamed,
   CREDENTIALS,
   INVITE_TOKEN,
   inviteTo,
@@ -19,6 +20,7 @@ export const bff = {
   flags: () => fakeBff.state().flags,
   members: () => fakeBff.state().members,
   invites: () => fakeBff.state().invites,
+  applications: () => fakeBff.state().applications,
   seed: fakeBff.seed,
   receiveInvite: fakeBff.receiveInvite,
   deliverEmails: fakeBff.deliverEmails,

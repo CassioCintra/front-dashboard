@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet, useMatch } from 'react-router';
+import { Link, Outlet, useMatch } from 'react-router';
 import { isOn } from '../../api/flags';
 import { ChevronIcon, FlagIcon, SettingsIcon } from '../../components/icons';
 import { LogoutForm } from '../../components/LogoutForm';
@@ -21,13 +21,13 @@ export function WorkspaceLayout() {
         <Link
           to="/workspaces"
           className={styles.workspace}
-          aria-label={`Trocar de workspace, atual: ${workspace.name}`}
+          aria-label={`${workspace.name} workspace · ${workspace.role.toLowerCase()}, trocar de workspace`}
         >
           <span className={styles.initials} aria-hidden="true">
             {initialsOf(workspace.name)}
           </span>
           <span className={styles.text}>
-            <span className={styles.name}>{workspace.name}</span>
+            <span className={styles.name}>{workspace.name}</span>{' '}
             <span className={styles.detail}>
               workspace · {workspace.role.toLowerCase()}
             </span>
@@ -45,10 +45,14 @@ export function WorkspaceLayout() {
             <span>Feature Flags</span>
             <span className={styles.count}>{flags.length}</span>
           </Link>
-          <NavLink to={membersPath(workspace.id)} className={styles.item}>
+          <Link
+            to={membersPath(workspace.id)}
+            className={inSettings ? `${styles.item} active` : styles.item}
+            aria-current={inSettings ? 'page' : undefined}
+          >
             <SettingsIcon />
             <span>Configurações</span>
-          </NavLink>
+          </Link>
         </nav>
         <section className={`${styles.section} ${styles.environments}`}>
           <h2>Ambientes</h2>
@@ -81,7 +85,7 @@ export function WorkspaceLayout() {
           <LogoutForm />
         </div>
       </aside>
-      <main className={styles.main}>
+      <main className={styles.main} tabIndex={-1}>
         <Outlet />
       </main>
     </div>

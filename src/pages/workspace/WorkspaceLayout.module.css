@@ -60,8 +60,8 @@
   display: grid;
   flex: none;
   place-items: center;
-  font-size: 10px;
-  line-height: 13px;
+  font-size: 11px;
+  line-height: 14px;
   font-weight: 600;
 }
 
@@ -103,13 +103,13 @@
 
 .detail {
   color: var(--text-muted);
-  font: 400 10px/13px var(--font-mono);
+  font: 400 11px/14px var(--font-mono);
 }
 
 .section h2 {
   padding: 12px 10px 10px;
   color: var(--text-muted);
-  font: 400 10px/13px var(--font-mono);
+  font: 400 11px/14px var(--font-mono);
   letter-spacing: 0.6px;
   text-transform: uppercase;
 }
@@ -176,6 +176,10 @@
   flex: 1;
   min-width: 0;
   padding: 24px 28px 40px;
+}
+
+.main:focus {
+  outline: none;
 }
 
 @media (max-width: 900px) {

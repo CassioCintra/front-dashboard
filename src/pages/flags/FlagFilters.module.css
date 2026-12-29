@@ -25,7 +25,7 @@
 
 .label {
   color: var(--text-muted);
-  font: 400 10px/13px var(--font-mono);
+  font: 400 11px/14px var(--font-mono);
   letter-spacing: 0.6px;
   text-transform: uppercase;
 }
@@ -51,7 +51,7 @@
 .filters input {
   height: 28px;
   padding: 0 8px;
-  border: 1px solid var(--border-default);
+  border: 1px solid var(--border-control);
   border-radius: 6px;
   background: var(--bg-elev-2);
   color: var(--text-default);

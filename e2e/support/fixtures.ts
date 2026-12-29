@@ -4,6 +4,7 @@ import {
   type APIRequestContext,
   type Page,
 } from '@playwright/test';
+import type { Application } from '../../src/api/applications';
 import type { Flag } from '../../src/api/flags';
 import type { Invite, ReceivedInvite } from '../../src/api/invites';
 import type { Member } from '../../src/api/members';
@@ -16,6 +17,7 @@ interface FakeState {
   flags: Flag[];
   members: Member[];
   invites: Invite[];
+  applications: Application[];
 }
 
 class FakeBff {

@@ -34,7 +34,7 @@
   height: 28px;
   margin-left: auto;
   padding: 0 10px;
-  border: 1px solid var(--border-default);
+  border: 1px solid var(--border-control);
   border-radius: 6px;
   background: var(--bg-elev-2);
   color: var(--text-default);
@@ -101,7 +101,7 @@
 .role select {
   height: 28px;
   padding: 0 6px;
-  border: 1px solid var(--border-default);
+  border: 1px solid var(--border-control);
   border-radius: 6px;
   background: var(--bg-elev-2);
   color: var(--text-default);

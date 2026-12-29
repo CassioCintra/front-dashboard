@@ -1,4 +1,8 @@
 import { http, HttpResponse } from 'msw';
+import type {
+  Application,
+  ApplicationCredentials,
+} from '../../src/api/applications';
 import type { Flag, NewFlag } from '../../src/api/flags';
 import type { Invite, ReceivedInvite } from '../../src/api/invites';
 import type { Member } from '../../src/api/members';
@@ -18,6 +22,7 @@ const CSRF_TOKEN = 'csrf-token';
 const FLAG_PATH = '*/api/workspaces/:id/flags/:name';
 const MEMBER_PATH = '*/api/workspaces/:id/members/:userId';
 const INVITES_PATH = '*/api/workspaces/:id/invites';
+const APPLICATIONS_PATH = '*/api/workspaces/:id/applications';
 const INVITE_VALIDITY = 72 * 60 * 60 * 1000;
 
 const state = {
@@ -29,6 +34,7 @@ const state = {
   flags: [] as Flag[],
   members: [] as Member[],
   invites: [] as Invite[],
+  applications: [] as Application[],
 };
 
 export const empty = (status: number, headers?: Record<string, string>) =>
@@ -240,7 +246,71 @@ export const handlers = [
     state.invites = kept;
     return empty(found ? 204 : 404);
   }),
+  http.get(APPLICATIONS_PATH, ({ params }) =>
+    !state.signedIn
+      ? empty(401)
+      : roleIn(params.id) === 'ADMIN'
+        ? HttpResponse.json(state.applications)
+        : empty(403),
+  ),
+  http.post(APPLICATIONS_PATH, async ({ request, params }) => {
+    const refusal = adminRefusal(request, params.id);
+    if (refusal) return refusal;
+    const { name } = (await request.json()) as { name: string };
+    if (state.applications.some((application) => application.name === name)) {
+      return empty(409);
+    }
+    const application = applicationNamed(name, { createdBy: state.user.id });
+    state.applications.push(application);
+    return HttpResponse.json(credentialsOf(application, 'secret-1'), {
+      status: 201,
+    });
+  }),
+  http.post(
+    `${APPLICATIONS_PATH}/:applicationId/secret`,
+    ({ request, params }) => {
+      const refusal = adminRefusal(request, params.id);
+      if (refusal) return refusal;
+      const application = state.applications.find(
+        ({ id }) => id === params.applicationId,
+      );
+      return application
+        ? HttpResponse.json(credentialsOf(application, 'secret-2'))
+        : empty(404);
+    },
+  ),
+  http.delete(`${APPLICATIONS_PATH}/:applicationId`, ({ request, params }) => {
+    const refusal = adminRefusal(request, params.id);
+    if (refusal) return refusal;
+    const kept = state.applications.filter(
+      ({ id }) => id !== params.applicationId,
+    );
+    const found = kept.length < state.applications.length;
+    state.applications = kept;
+    return empty(found ? 204 : 404);
+  }),
 ];
+
+function credentialsOf(
+  { id, name, clientId }: Application,
+  clientSecret: string,
+): ApplicationCredentials {
+  return { id, name, clientId, clientSecret };
+}
+
+export function applicationNamed(
+  name: string,
+  changes: Partial<Application> = {},
+): Application {
+  return {
+    id: `id-${name}`,
+    name,
+    clientId: `app-${name}`,
+    createdBy: 'ana',
+    createdAt: '2026-12-12T12:00:00Z',
+    ...changes,
+  };
+}
 
 function flagNamed(flagName: string, changes: Partial<Flag> = {}): Flag {
   return {
@@ -345,5 +415,6 @@ export const fakeBff = {
     state.flags = [];
     state.members = [];
     state.invites = [];
+    state.applications = [];
   },
 };

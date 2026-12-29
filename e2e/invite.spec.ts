@@ -23,7 +23,7 @@ test('should accept an invite from the e-mail link right after the login', async
   await expect(page).toHaveURL('/workspaces/id-acme-prod');
   await expect(
     page.getByRole('link', {
-      name: 'Trocar de workspace, atual: acme-prod',
+      name: /^acme-prod workspace · .+, trocar de workspace$/,
     }),
   ).toBeVisible();
   expect((await bff.state()).workspaces).toMatchObject([
