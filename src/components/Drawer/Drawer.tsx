@@ -4,11 +4,12 @@ import styles from './Drawer.module.css';
 
 interface Props {
   title: string;
+  centered?: boolean;
   onClose: () => void;
   children: ReactNode;
 }
 
-export function Drawer({ title, onClose, children }: Props) {
+export function Drawer({ title, centered, onClose, children }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const opener = useRef<Element>(null);
   const titleId = useId();
@@ -23,7 +24,9 @@ export function Drawer({ title, onClose, children }: Props) {
   return (
     <dialog
       ref={dialog}
-      className={styles.drawer}
+      className={
+        centered ? `${styles.drawer} ${styles.centered}` : styles.drawer
+      }
       aria-labelledby={titleId}
       onCancel={(event) => {
         event.preventDefault();

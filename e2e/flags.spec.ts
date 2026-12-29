@@ -72,6 +72,11 @@ test('should open a flag from its address and go back with the browser', async (
   await expect(page.getByRole('dialog', { name: 'pix' })).toBeVisible();
 
   await page.getByRole('link', { name: 'Apagar' }).click();
+  await page.getByRole('link', { name: 'Cancelar' }).click();
+  await expect(
+    page.getByRole('dialog', { name: 'pix', exact: true }),
+  ).toBeVisible();
+  await page.getByRole('link', { name: 'Apagar' }).click();
   await page.getByRole('button', { name: 'Apagar flag' }).click();
   await expect(
     page.getByRole('heading', { name: 'Nenhuma flag ainda' }),

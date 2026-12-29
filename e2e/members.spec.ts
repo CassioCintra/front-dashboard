@@ -68,6 +68,9 @@ test('should invite, change roles and remove members', async ({
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toBeHidden();
   await page.getByRole('link', { name: 'Remover Caio Reis' }).click();
+  await page.getByRole('link', { name: 'Cancelar' }).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await page.getByRole('link', { name: 'Remover Caio Reis' }).click();
   await page.getByRole('button', { name: 'Remover membro' }).click();
   await expect(page.getByRole('dialog')).toBeHidden();
   await expect(page.getByText('Caio Reis', { exact: true })).toBeHidden();

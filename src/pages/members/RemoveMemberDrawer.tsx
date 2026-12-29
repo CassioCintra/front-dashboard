@@ -12,10 +12,12 @@ export function RemoveMemberDrawer() {
   const navigate = useNavigate();
   const member = members.find((candidate) => candidate.userId === userId);
   const yourself = userId === user.id;
+  const list = membersPath(workspace.id);
   return (
     <Drawer
+      centered
       title={member ? `Remover ${member.name}?` : 'Remover membro'}
-      onClose={() => void navigate(membersPath(workspace.id))}
+      onClose={() => void navigate(list)}
     >
       {member ? (
         <>
@@ -27,6 +29,7 @@ export function RemoveMemberDrawer() {
             um novo convite.
           </p>
           <AccessForm
+            cancelTo={list}
             danger
             submit={yourself ? 'Sair do workspace' : 'Remover membro'}
             submitting="Removendo…"

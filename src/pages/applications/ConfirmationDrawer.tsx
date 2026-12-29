@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { ButtonLink } from '../../components/Button';
 import { Drawer } from '../../components/Drawer';
 import { AccessForm } from '../../forms/AccessForm';
 import { useOpenWorkspace } from '../workspace/workspace.route';
@@ -27,16 +26,19 @@ export function ConfirmationDrawer({
   const list = applicationsPath(workspace.id);
   return (
     <Drawer
+      centered
       title={application ? title(application.name) : 'Aplicação não encontrada'}
       onClose={() => void navigate(list)}
     >
       {application ? (
         <>
           <p>{children}</p>
-          <AccessForm danger submit={submit} submitting={submitting} />
-          <ButtonLink variant="secondary" to={list}>
-            Cancelar
-          </ButtonLink>
+          <AccessForm
+            cancelTo={list}
+            danger
+            submit={submit}
+            submitting={submitting}
+          />
         </>
       ) : (
         <p>Essa aplicação não existe mais.</p>
