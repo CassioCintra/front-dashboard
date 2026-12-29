@@ -47,7 +47,12 @@ export function EnvironmentSwitch({
         aria-label={`${flag.flagName} em ${environment.name}`}
         disabled={readOnly}
         className={wide ? `${styles.switch} ${styles.wide}` : styles.switch}
-        style={{ '--environment': environment.color } as CSSProperties}
+        style={
+          {
+            '--environment': environment.color,
+            '--environment-text': environment.textColor,
+          } as CSSProperties
+        }
         onClick={toggle}
       >
         <span className={styles.label}>

@@ -17,7 +17,7 @@
 }
 
 .switch[aria-checked='true'] {
-  color: var(--environment);
+  color: var(--environment-text);
 }
 
 .label {
@@ -52,7 +52,7 @@
   width: 28px;
   height: 16px;
   padding: 2px;
-  border: 1px solid var(--border-default);
+  border: 1px solid var(--border-control);
   border-radius: 999px;
   background: var(--bg-elev-2);
   transition: background 0.15s;
