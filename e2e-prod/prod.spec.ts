@@ -103,7 +103,7 @@ test('should log in, change a flag and manage an invite in prod', async ({
   });
 
   await test.step('convite', async () => {
-    await page.goto(`/workspaces/${workspaceId}/settings/members/invite`);
+    await page.goto(`/workspaces/${workspaceId}/settings/invites/new`);
     const drawer = page.getByRole('dialog', {
       name: 'Convidar para o workspace',
     });

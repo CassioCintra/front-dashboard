@@ -7,7 +7,7 @@ import { membersPath } from './paths';
 
 export function RemoveMemberDrawer() {
   const { user, workspace } = useOpenWorkspace();
-  const { members } = useMembers();
+  const members = useMembers();
   const userId = useParams().userId!;
   const navigate = useNavigate();
   const member = members.find((candidate) => candidate.userId === userId);

@@ -4,14 +4,6 @@ import {
   redirect,
   useRouteLoaderData,
 } from 'react-router';
-import { hasStatus } from '../../api/http';
-import {
-  invite,
-  type Invite,
-  listInvites,
-  resendInvite,
-  revokeInvite,
-} from '../../api/invites';
 import {
   changeRole,
   listMembers,
@@ -26,45 +18,18 @@ import { membersPath } from './paths';
 export const MEMBERS_ROUTE = 'members';
 
 const ROLE_ORDER: Role[] = ['ADMIN', 'EDITOR', 'VIEWER'];
-const NOT_ADMIN = 'Só quem é ADMIN pode mudar membros e convites.';
+const NOT_ADMIN = 'Só quem é ADMIN pode mudar os membros.';
 const LAST_ADMIN = 'O workspace precisa de pelo menos um ADMIN.';
-
-export interface MembersData {
-  members: Member[];
-  invites: Invite[] | null;
-}
 
 export async function membersLoader({
   params,
-}: LoaderFunctionArgs): Promise<MembersData> {
-  const workspaceId = params.workspaceId!;
-  const [members, invites] = await Promise.all([
-    listMembers(workspaceId),
-    invitesVisibleIn(workspaceId),
-  ]);
-  return { members: members.sort(byRoleAndName), invites };
+}: LoaderFunctionArgs): Promise<Member[]> {
+  const members = await listMembers(params.workspaceId!);
+  return members.sort(byRoleAndName);
 }
 
-export function useMembers(): MembersData {
-  return useRouteLoaderData<MembersData>(MEMBERS_ROUTE)!;
-}
-
-export async function inviteAction({
-  request,
-  params,
-}: ActionFunctionArgs): Promise<Response | Refusal> {
-  const workspaceId = params.workspaceId!;
-  const { email, role } = await fieldsOf(request);
-  return adminRefusalOf(
-    async () => {
-      await invite(workspaceId, email.trim(), role as Role);
-      return redirect(membersPath(workspaceId));
-    },
-    {
-      400: 'Confira o e-mail.',
-      409: 'Já existe um convite pendente para esse e-mail.',
-    },
-  );
+export function useMembers(): Member[] {
+  return useRouteLoaderData<Member[]>(MEMBERS_ROUTE)!;
 }
 
 export async function roleAction({
@@ -72,12 +37,16 @@ export async function roleAction({
   params,
 }: ActionFunctionArgs): Promise<Refusal | null> {
   const { role } = await fieldsOf(request);
-  return adminRefusalOf(
+  return refusalOf(
     async () => {
       await changeRole(params.workspaceId!, params.userId!, role as Role);
       return null;
     },
-    { 404: 'Essa pessoa não está mais no workspace.', 409: LAST_ADMIN },
+    {
+      403: NOT_ADMIN,
+      404: 'Essa pessoa não está mais no workspace.',
+      409: LAST_ADMIN,
+    },
   );
 }
 
@@ -87,45 +56,17 @@ export async function removeMemberAction({
   const workspaceId = params.workspaceId!;
   const userId = params.userId!;
   const { user } = await requireSession();
-  return adminRefusalOf(
+  return refusalOf(
     async () => {
       await removeMember(workspaceId, userId);
       return redirect(user.id === userId ? '/' : membersPath(workspaceId));
     },
-    { 404: 'Essa pessoa não está mais no workspace.', 409: LAST_ADMIN },
+    {
+      403: NOT_ADMIN,
+      404: 'Essa pessoa não está mais no workspace.',
+      409: LAST_ADMIN,
+    },
   );
-}
-
-export async function resendAction({
-  params,
-}: ActionFunctionArgs): Promise<Refusal | null> {
-  return adminRefusalOf(async () => {
-    await resendInvite(params.workspaceId!, params.inviteId!);
-    return null;
-  }, INVITE_GONE);
-}
-
-export async function revokeAction({
-  params,
-}: ActionFunctionArgs): Promise<Refusal | null> {
-  return adminRefusalOf(async () => {
-    await revokeInvite(params.workspaceId!, params.inviteId!);
-    return null;
-  }, INVITE_GONE);
-}
-
-const INVITE_GONE = {
-  404: 'Esse convite não existe mais.',
-  409: 'Esse convite já foi aceito ou revogado.',
-};
-
-async function invitesVisibleIn(workspaceId: string): Promise<Invite[] | null> {
-  try {
-    return await listInvites(workspaceId);
-  } catch (error) {
-    if (hasStatus(error, 403)) return null;
-    throw error;
-  }
 }
 
 function byRoleAndName(first: Member, second: Member): number {
@@ -133,11 +74,4 @@ function byRoleAndName(first: Member, second: Member): number {
     ROLE_ORDER.indexOf(first.role) - ROLE_ORDER.indexOf(second.role) ||
     first.name.localeCompare(second.name, 'pt-BR')
   );
-}
-
-function adminRefusalOf<Result>(
-  act: () => Promise<Result>,
-  reasons: Record<number, string>,
-): Promise<Result | Refusal> {
-  return refusalOf(act, { ...reasons, 403: NOT_ADMIN });
 }

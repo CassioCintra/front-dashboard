@@ -7,7 +7,3 @@ export function membersPath(workspaceId: string): string {
 export function memberPath(workspaceId: string, userId: string): string {
   return `${membersPath(workspaceId)}/${encodeURIComponent(userId)}`;
 }
-
-export function invitePath(workspaceId: string, inviteId: string): string {
-  return `${workspacePath(workspaceId)}/settings/invites/${encodeURIComponent(inviteId)}`;
-}

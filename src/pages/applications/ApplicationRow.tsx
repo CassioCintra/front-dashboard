@@ -1,6 +1,6 @@
 import { ButtonLink } from '../../components/Button';
 import { CopyIconButton } from '../../components/CopyButton';
-import cardStyles from '../members/Card.module.css';
+import cardStyles from '../settings/Card.module.css';
 import { useOpenWorkspace } from '../workspace/workspace.route';
 import type { ListedApplication } from './applications.route';
 import { applicationPath } from './paths';

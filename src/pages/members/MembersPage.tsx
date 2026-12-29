@@ -3,16 +3,15 @@ import { Outlet } from 'react-router';
 import type { Member } from '../../api/members';
 import { ButtonLink } from '../../components/Button';
 import { useOpenWorkspace } from '../workspace/workspace.route';
-import { InvitesCard } from './InvitesCard';
+import { invitesPath } from '../invites/paths';
 import { MemberRow } from './MemberRow';
 import { useMembers } from './members.route';
-import { membersPath } from './paths';
-import { ROLES, RolesCard } from './RolesCard';
-import styles from './Card.module.css';
+import { ROLES } from './roles';
+import styles from '../settings/Card.module.css';
 
 export function MembersPage() {
   const { workspace } = useOpenWorkspace();
-  const { members, invites } = useMembers();
+  const members = useMembers();
   const [search, setSearch] = useState('');
   const admin = workspace.role === 'ADMIN';
   const shown = members.filter((member) => matches(member, search));
@@ -20,12 +19,12 @@ export function MembersPage() {
     <>
       <section className={styles.card} aria-labelledby="members-title">
         <header className={styles.head}>
-          <h2 id="members-title">Membros & permissões</h2>
+          <h2 id="members-title">Membros</h2>
           <p>{describeMembers(members)}</p>
         </header>
         <div className={styles.toolbar}>
           {admin && (
-            <ButtonLink compact to={`${membersPath(workspace.id)}/invite`}>
+            <ButtonLink compact to={`${invitesPath(workspace.id)}/new`}>
               Convidar
             </ButtonLink>
           )}
@@ -53,8 +52,6 @@ export function MembersPage() {
           <p className={styles.empty}>Ninguém com esse nome ou e-mail.</p>
         )}
       </section>
-      {invites && <InvitesCard invites={invites} />}
-      <RolesCard members={members} />
       <Outlet />
     </>
   );
